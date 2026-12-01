@@ -243,4 +243,23 @@ describe("Delivery tests", () => {
         assert.equal(server.requests.filter((r) => r.params.user_details).length, 1);
         assert.equal(hp.readRequestQueue().length, 0);
     });
+
+    it("16- flush resolves false when packing events drops a request and still sends the remaining events", async() => {
+        const server = await startMockServer();
+        try {
+            initSending({ url: server.url, device_id: "packing-overflow-user", interval: 10000, queue_size: 1, max_events: 1, disable_sdk_behavior_settings_updates: true, disable_health_check: true });
+            Countly.add_event({ key: "first" });
+            Countly.add_event({ key: "second" });
+            Countly.add_event({ key: "third" });
+
+            const result = await Countly.flush(3);
+            const delivered = await server.waitFor((reqs) => receivedEvents(reqs).length >= 2, 3000);
+            assert.ok(delivered, "the remaining events did not reach the server");
+            assert.deepStrictEqual(receivedEvents(server.requests).map((e) => e.key), ["second", "third"]);
+            assert.strictEqual(result, false);
+        }
+        finally {
+            await server.close();
+        }
+    });
 });
