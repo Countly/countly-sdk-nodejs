@@ -146,6 +146,25 @@ describe("Crash metrics tests", () => {
         assert.ok(!("_ram_current" in crash));
         assert.strictEqual(crash._disk_total, 10240);
     });
+
+    it("9- crash segmentation whose toJSON gives a text or fails does not stop the crash report", async() => {
+        /** Segments that turn into a text in JSON, as the objects of some date libraries do */
+        function TextSegments() {}
+        TextSegments.prototype.toJSON = () => "2026-12-22";
+        let crash = await sendCrash(new TextSegments());
+        assert.ok(crash._error.includes("payment failed"));
+        assert.strictEqual(crash._custom, "2026-12-22");
+        Countly.halt(true);
+
+        /** Segments that can not be turned into JSON */
+        function BrokenSegments() {}
+        BrokenSegments.prototype.toJSON = () => {
+            throw new Error("not readable");
+        };
+        crash = await sendCrash(new BrokenSegments());
+        assert.ok(crash._error.includes("payment failed"));
+        assert.strictEqual(crash._custom, undefined);
+    });
 });
 
 describe("Crash metrics of a fatal crash", () => {
