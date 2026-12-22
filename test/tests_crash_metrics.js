@@ -79,14 +79,25 @@ describe("Crash metrics tests", () => {
         assert.deepStrictEqual(crash._custom, { node_version: process.version });
     });
 
-    it("2- the disk is read for the app's working directory", async() => {
+    it("2- only the disk of the SDK's storage folder is read, and none with memory storage", async() => {
         const paths = [];
         fs.statfsSync = (p) => {
             paths.push(p);
             return FAKE_DISK;
         };
-        await sendCrash();
-        assert.deepStrictEqual(paths, [process.cwd()]);
+        const storagePath = makeTempDir("crash-metrics-disk");
+        let server = await startMockServer();
+        startSdk(server, { storage_path: `${storagePath}${path.sep}` });
+        await sendCrash(undefined, server);
+        assert.deepStrictEqual(paths, [path.resolve(storagePath)]);
+        Countly.halt(true);
+
+        server = await startMockServer();
+        startSdk(server, { storage_type: Countly.StorageTypes.MEMORY });
+        const crash = await sendCrash(undefined, server);
+        assert.strictEqual(paths.length, 1);
+        assert.ok(!("_disk_total" in crash));
+        assert.strictEqual(crash._ram_total, 8192);
     });
 
     it("3- crash segmentation is kept next to the Node.js version, and a segment of the same name wins", async() => {
@@ -138,13 +149,25 @@ describe("Crash metrics tests", () => {
     });
 
     it("8- when the memory can not be read the RAM fields are left out and the crash is still sent", async() => {
-        os.totalmem = () => {
-            throw new Error("unavailable");
-        };
-        const crash = await sendCrash();
-        assert.ok(!("_ram_total" in crash));
-        assert.ok(!("_ram_current" in crash));
-        assert.strictEqual(crash._disk_total, 10240);
+        const unknown = [
+            { totalmem: () => 0, freemem: () => 512 * MB },
+            { totalmem: () => 8192 * MB, freemem: () => 0 },
+            {
+                totalmem: () => {
+                    throw new Error("unavailable");
+                },
+                freemem: () => 512 * MB,
+            },
+        ];
+        for (const memory of unknown) {
+            Object.assign(os, memory);
+            // eslint-disable-next-line no-await-in-loop
+            const crash = await sendCrash();
+            assert.ok(!("_ram_total" in crash));
+            assert.ok(!("_ram_current" in crash));
+            assert.strictEqual(crash._disk_total, 10240);
+            Countly.halt(true);
+        }
     });
 
     it("9- crash segmentation whose toJSON gives a text or fails does not stop the crash report", async() => {
@@ -164,6 +187,24 @@ describe("Crash metrics tests", () => {
         crash = await sendCrash(new BrokenSegments());
         assert.ok(crash._error.includes("payment failed"));
         assert.strictEqual(crash._custom, undefined);
+    });
+
+    it("10- the disk size counts blocks in frsize, is left out when it is unknown, and a full disk is reported", async() => {
+        const shared = { type: 0x65735546, bsize: 1048576, blocks: 2621440, bavail: 1048576 };
+        const cases = [
+            [{ ...shared, frsize: 4096 }, 6144, 10240],
+            [shared, undefined, undefined],
+            [{ ...FAKE_DISK, blocks: 0, bavail: 0 }, undefined, undefined],
+            [{ ...FAKE_DISK, bavail: 0 }, 10240, 10240],
+        ];
+        for (const [disk, used, total] of cases) {
+            fs.statfsSync = () => disk;
+            // eslint-disable-next-line no-await-in-loop
+            const crash = await sendCrash();
+            assert.strictEqual(crash._disk_current, used);
+            assert.strictEqual(crash._disk_total, total);
+            Countly.halt(true);
+        }
     });
 });
 
