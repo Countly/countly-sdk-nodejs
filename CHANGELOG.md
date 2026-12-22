@@ -9,6 +9,7 @@
 - Added the method `change_app_key` that changes the app key after init
 - Added the queue methods `flush_queues`, `replace_all_app_keys_in_queue_with_current_app_key` and `remove_different_app_keys_from_queue`
 - Added the `enable_request_compression` init option. Request bodies between 1 KB and 1 MB are then sent gzip-compressed, once the server's SDK behavior settings answer says it reads them
+- Crash reports now carry the CPU architecture, the used and total RAM and disk space in megabytes, and the Node.js version as the custom crash value `node_version`. Disk space needs Node.js 18.15 or newer. The Node.js version is left out when a crash segment of that name is given or the crash segmentation already holds `max_segmentation_values` pairs
 
 - Mitigated an issue where the health check counted every failed request as an SDK error
 - Mitigated an issue where every call without consent was logged as an error
