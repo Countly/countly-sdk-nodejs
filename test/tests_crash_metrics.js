@@ -106,6 +106,11 @@ describe("Crash metrics tests", () => {
         Countly.halt(true);
         crash = await sendCrash({ node_version: "app-defined" });
         assert.deepStrictEqual(crash._custom, { node_version: "app-defined" });
+        Countly.halt(true);
+        const server = await startMockServer();
+        startSdk(server, { max_key_length: 10 });
+        crash = await sendCrash({ node_version: "app-defined" }, server);
+        assert.deepStrictEqual(crash._custom, { node_versi: "app-defined" });
     });
 
     it("4- crash segmentation set with track_errors is kept next to the Node.js version", async() => {
