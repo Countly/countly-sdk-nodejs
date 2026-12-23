@@ -76,6 +76,16 @@ describe("Error text", () => {
         [null, 5, ["at step"], ""].forEach((stack) => Countly.log_error({ stack, name: "DbError", message: "connection lost" }));
         assert.deepStrictEqual(hp.readRequestQueue().map((req) => JSON.parse(req.crash)._error), Array(4).fill("DbError:connection lost\n"));
     });
+
+    it("an error without a text form does not throw into the app", () => {
+        initMain();
+        var errors = [Symbol("timeout"), Object.create(null), { name: Symbol("DbError"), message: Object.create(null) }];
+        errors.forEach((error) => assert.doesNotThrow(() => Countly.log_error(error)));
+        assert.deepStrictEqual(
+            hp.readRequestQueue().map((req) => JSON.parse(req.crash)._error),
+            ["Symbol(timeout)", "", "Symbol(DbError):a value without a text form\n"],
+        );
+    });
 });
 describe("Error handler registration logic", () => {
     before(async() => {

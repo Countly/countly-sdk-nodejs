@@ -25,6 +25,7 @@
 - Mitigated an issue where `report_app_start` sent no app start trace
 - Mitigated an issue where a crash was sent with one breadcrumb more than `max_breadcrumb_count` allows
 - Mitigated an issue where `log_error` threw an error when the given error had no stack trace text, for example a `null` one
+- Mitigated an issue where a value without a text form, for example an object without a prototype, made `log_error` throw an error, and stopped the app when a promise was rejected with it while `track_errors` was on
 - Mitigated an issue where crash reports of bulk users ignored the stack trace, breadcrumb and crash segmentation limits
 
 ## 26.8.0

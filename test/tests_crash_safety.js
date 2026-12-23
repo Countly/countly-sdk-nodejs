@@ -99,4 +99,14 @@ describe("Crash safety tests", () => {
         assert.deepStrictEqual(Object.keys(copy), ["text", "number", "flag", "when", "list", "nested", "fnWithJson", "copiesItself"]);
         assert.deepStrictEqual(copy.copiesItself, { secret: "[hidden]" });
     });
+
+    it("6- a promise rejected with a value that has no text form is reported and the app keeps running", async() => {
+        const server = await startMockServer();
+        const run = await runScript("rejection.js", { COUNTLY_URL: server.url, STORAGE_DIR: makeTempDir("rejection-text"), WITHOUT_TEXT: "1" }, 20000);
+        await server.close();
+        assert.ok(run.stdout.indexOf("still running") !== -1, "the app stopped after the rejection");
+        const crashes = server.requests.filter((r) => r.params.crash).map((r) => JSON.parse(r.params.crash));
+        assert.equal(crashes.length, 1);
+        assert.ok(crashes[0]._error.indexOf("Unhandled rejection (reason: a value without a text form)") !== -1);
+    });
 });
