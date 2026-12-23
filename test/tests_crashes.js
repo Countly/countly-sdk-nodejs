@@ -355,4 +355,40 @@ describe("Crash filter tests", () => {
         assert.equal(calls, 1);
         assert.equal(unhandled, 0);
     });
+
+    it("14- a crash the filter returns unchanged is the crash that is sent without a filter", () => {
+        var error = new Error("many lines");
+        error.stack = `Error: many lines\n${"    at step (app.js:1:1)\n".repeat(39)}${"p".repeat(300)}`;
+        var record = (filter) => {
+            initWithFilter(filter, { max_breadcrumb_count: 2 });
+            Countly.add_log("oldest line one\noldest line two");
+            Countly.add_log("newest line one\nnewest line two");
+            Countly.log_error(error, { plan: "pro" });
+            var crash = queuedCrashes().pop();
+            Countly.halt(true);
+            delete crash._run;
+            return crash;
+        };
+        var unfiltered = record(undefined);
+        assert.equal(unfiltered._error, error.stack);
+        assert.equal(unfiltered._logs.split("\n").length, 4);
+        assert.deepStrictEqual(record((crash) => crash), unfiltered);
+        var redacted = record((crash) => Object.assign(crash, { _error: crash._error.replace("many lines", "[removed]") }));
+        assert.equal(redacted._error, error.stack.replace("many lines", "[removed]"));
+    });
+
+    it("15- a crash without error text is sent, but not one whose text the filter removed", () => {
+        var warnings = initWithFilter((crash) => {
+            if (crash._custom.clear) {
+                crash._error = "";
+            }
+            return crash;
+        });
+        Countly.log_error({ code: "E_NO_TEXT" }, { clear: false });
+        Countly.log_error(new Error("removed by the filter"), { clear: true });
+        var crashes = queuedCrashes();
+        assert.equal(crashes.length, 1);
+        assert.deepStrictEqual([crashes[0]._error, crashes[0]._custom], ["", { clear: false }]);
+        assert.equal(warnings.filter((line) => line.indexOf("has no error text") !== -1).length, 1);
+    });
 });
