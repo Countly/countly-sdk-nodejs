@@ -19,6 +19,7 @@
 - Mitigated an issue where bulk users ignored the limits set for `CountlyBulk` and used the default limits instead
 - Mitigated an issue where the custom metrics of `report_trace` ignored the `max_key_length`, `max_value_size` and `max_segmentation_values` limits
 - Mitigated an issue where `report_app_start` sent no app start trace
+- Mitigated an issue where a crash was sent with one breadcrumb more than `max_breadcrumb_count` allows
 - Mitigated an issue where `log_error` threw an error when the given error had no stack trace text, for example a `null` one
 - Mitigated an issue where crash reports of bulk users ignored the stack trace, breadcrumb and crash segmentation limits
 

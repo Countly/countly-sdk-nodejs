@@ -477,7 +477,7 @@ describe("SDK behavior settings tests", () => {
         await Countly.flush(5);
         await server.close();
         const crash = JSON.parse(dataRequests(server).find((r) => r.params.crash).params.crash);
-        assert.equal(crash._logs, "two\nthree\nfour");
+        assert.equal(crash._logs, "three\nfour");
         const lines = crash._error.split("\n");
         assert.equal(lines.length, 2, crash._error);
         assert.equal(lines[0], "Error: lim");
