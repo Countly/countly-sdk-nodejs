@@ -328,4 +328,31 @@ describe("Crash filter tests", () => {
         assert.ok(texts[texts.length - 1].indexOf("third") !== -1);
         assert.equal(texts.filter((text) => text.indexOf("first") !== -1).length, 0);
     });
+
+    it("13- an async filter that fails does not record its own failure as the next crash", async() => {
+        var calls = 0;
+        var unhandled = 0;
+        var countUnhandled = () => unhandled++;
+        initWithFilter(async() => {
+            calls++;
+            throw new Error("async filter bug");
+        });
+        var testListeners = process.listeners("unhandledRejection");
+        process.removeAllListeners("unhandledRejection");
+        process.on("unhandledRejection", countUnhandled);
+        try {
+            Countly.track_errors();
+            Countly.log_error(new Error("outer"));
+            await new Promise((resolve) => {
+                setTimeout(resolve, 50);
+            });
+        }
+        finally {
+            Countly.halt(true);
+            process.removeListener("unhandledRejection", countUnhandled);
+            testListeners.forEach((listener) => process.on("unhandledRejection", listener));
+        }
+        assert.equal(calls, 1);
+        assert.equal(unhandled, 0);
+    });
 });
