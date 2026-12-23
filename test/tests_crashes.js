@@ -648,4 +648,18 @@ describe("Crash filter tests", () => {
         assert.ok(_os && _app_version);
         assert.deepStrictEqual(others, { _nonfatal: true, _not_os_specific: true, _javascript: true, _ob: 10 });
     });
+
+    it("31- an error text or breadcrumbs in an array become lines, objects among them as JSON", () => {
+        var results = [
+            { _error: ["Error: many lines", "    at step (app.js:1:1)"], _logs: [{ text: "opened cart" }, "paid", null] },
+            { _error: { text: "not a text" } },
+        ];
+        var index = 0;
+        var warnings = initWithFilter((crash) => Object.assign(crash, results[index++]));
+        results.forEach(() => Countly.log_error(new Error("filtered")));
+        var crashes = queuedCrashes();
+        assert.deepStrictEqual(crashes.map((crash) => crash._error), ["Error: many lines\n    at step (app.js:1:1)"]);
+        assert.equal(crashes[0]._logs, '{"text":"opened cart"}\npaid\n');
+        assert.equal(warnings.filter((line) => line.indexOf("wrong type in [_error]") !== -1).length, 1);
+    });
 });
