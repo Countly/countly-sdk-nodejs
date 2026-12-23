@@ -662,4 +662,15 @@ describe("Crash filter tests", () => {
         assert.equal(crashes[0]._logs, '{"text":"opened cart"}\npaid\n');
         assert.equal(warnings.filter((line) => line.indexOf("wrong type in [_error]") !== -1).length, 1);
     });
+
+    it("32- after halt the next init starts with no filter calls", () => {
+        initWithFilter(() => null);
+        for (var i = 0; i < 100; i++) {
+            Countly.log_error(new Error("dropped"));
+        }
+        Countly.halt(true);
+        initWithFilter((crash) => crash);
+        Countly.log_error(new Error("first of the next start"));
+        assert.equal(queuedCrashes().length, 1);
+    });
 });
