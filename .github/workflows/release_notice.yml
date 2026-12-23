@@ -140,8 +140,7 @@ jobs:
       - name: Send custom JSON data to Slack workflow
         id: slack
         if: matrix.channel == 'Slack'
-        # The action tries again for five minutes, so a limit of five would cut off its last try.
-        timeout-minutes: 10
+        timeout-minutes: 5
         uses: slackapi/slack-github-action@dcb1066f776dd043e64d0e8ba94ca15cc7e1875d # v4.0.0
         with:
           webhook: ${{ secrets.SLACK_RELEASE }}
