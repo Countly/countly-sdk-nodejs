@@ -414,7 +414,7 @@ describe("Crash filter tests", () => {
         var unfiltered = record(undefined);
         assert.equal(unfiltered._error, error.stack);
         assert.equal(unfiltered._logs.split("\n").length, 4);
-        assert.deepStrictEqual(record((crash) => crash), unfiltered);
+        assert.deepStrictEqual(record((crash) => crash), { ...unfiltered, _ob: 0 });
         var redacted = record((crash) => Object.assign(crash, { _error: crash._error.replace("many lines", "[removed]") }));
         assert.equal(redacted._error, error.stack.replace("many lines", "[removed]"));
     });
@@ -552,5 +552,28 @@ describe("Crash filter tests", () => {
         assert.deepStrictEqual(crashes.map((crash) => crash._logs), [`one\n${"x".repeat(10)}`, undefined]);
         assert.deepStrictEqual(crashes.map((crash) => crash._custom), [undefined, undefined]);
         assert.deepStrictEqual(warnings.filter((line) => line.indexOf("wrong type") !== -1).map((line) => line.match(/\[(\w+)\]/)[1]), ["_custom", "_logs", "_custom"]);
+    });
+
+    it("23- the crash says which of its parts the filter changed", () => {
+        var changes = [
+            [{}, 0],
+            [{ _nonfatal: false }, 1],
+            [{ _os_version: "hidden" }, 2],
+            [{ _logs: "other" }, 4],
+            [{ _custom: { plan: "free" } }, 8],
+            [{ _error: "other" }, 16],
+            [{ _error: "e".repeat(50), _custom: undefined, _nonfatal: false }, 25],
+        ];
+        var index = 0;
+        initWithFilter((crash) => Object.assign(crash, changes[index++][0]), { max_stack_trace_line_length: 10, max_stack_trace_lines_per_thread: 1 });
+        changes.forEach(() => {
+            Countly.add_log("breadcrumb");
+            Countly.log_error({ stack: "text" }, { plan: "pro" });
+        });
+        assert.deepStrictEqual(queuedCrashes().map((crash) => crash._ob), changes.map((change) => change[1]));
+        Countly.halt(true);
+        initMain();
+        Countly.log_error({ stack: "no filter" });
+        assert.equal(typeof queuedCrashes().pop()._ob, "undefined");
     });
 });
