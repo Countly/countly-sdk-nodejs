@@ -481,4 +481,21 @@ describe("Crash filter tests", () => {
             });
         });
     });
+
+    it("18- a filter that throws a value without a text form does not throw into the app", () => {
+        var values = [Symbol("filter"), Object.create(null), {
+            toString: () => {
+                throw new Error("no text");
+            },
+        }];
+        values.forEach((value) => {
+            var warnings = initWithFilter(() => {
+                throw value;
+            });
+            assert.doesNotThrow(() => Countly.log_error(new Error("dropped")));
+            assert.equal(queuedCrashes().length, 0);
+            assert.equal(warnings.filter((line) => line.indexOf("crash_filter_callback threw an error") !== -1).length, 1);
+            Countly.halt(true);
+        });
+    });
 });
