@@ -629,4 +629,13 @@ describe("Crash filter tests", () => {
         assert.equal(crash._ob, 0);
         assert.deepStrictEqual(Object.keys(crash._custom), ["team", "plan"]);
     });
+
+    it("30- a new object without the flags of the crash keeps them, so a handled error stays non-fatal", () => {
+        initWithFilter((crash) => ({ _error: crash._error, _os: crash._os, _app_version: crash._app_version }));
+        Countly.log_error({ stack: "handled" }, { plan: "pro" });
+        var { _error, _os, _app_version, ...others } = queuedCrashes()[0];
+        assert.equal(_error, "handled");
+        assert.ok(_os && _app_version);
+        assert.deepStrictEqual(others, { _nonfatal: true, _not_os_specific: true, _javascript: true, _ob: 10 });
+    });
 });
