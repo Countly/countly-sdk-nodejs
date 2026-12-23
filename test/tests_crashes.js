@@ -69,10 +69,10 @@ describe("Error text", () => {
         Countly.halt(true);
     });
 
-    it("an error whose stack is not a text is sent with its name and message", () => {
+    it("an error whose stack is empty or not a text is sent with its name and message", () => {
         initMain();
-        [null, 5, ["at step"]].forEach((stack) => Countly.log_error({ stack, name: "DbError", message: "connection lost" }));
-        assert.deepStrictEqual(hp.readRequestQueue().map((req) => JSON.parse(req.crash)._error), Array(3).fill("DbError:connection lost\n"));
+        [null, 5, ["at step"], ""].forEach((stack) => Countly.log_error({ stack, name: "DbError", message: "connection lost" }));
+        assert.deepStrictEqual(hp.readRequestQueue().map((req) => JSON.parse(req.crash)._error), Array(4).fill("DbError:connection lost\n"));
     });
 });
 describe("Error handler registration logic", () => {
