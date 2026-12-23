@@ -123,6 +123,26 @@ function initWithFilter(filter, extra) {
 }
 
 /**
+ * Runs a test in which only the SDK listens for unhandled rejections, because the listener of the test runner fails the test.
+ * The SDK prints every rejection, so the console stays quiet meanwhile.
+ * @param {Function} run - the test
+ */
+async function withOnlySdkListeners(run) {
+    var listeners = process.listeners("unhandledRejection");
+    var print = console.error; // eslint-disable-line no-console
+    process.removeAllListeners("unhandledRejection");
+    console.error = () => {}; // eslint-disable-line no-console
+    try {
+        await run();
+    }
+    finally {
+        Countly.halt(true);
+        console.error = print; // eslint-disable-line no-console
+        listeners.forEach((listener) => process.on("unhandledRejection", listener));
+    }
+}
+
+/**
  * Lists the crash objects in the request queue
  * @returns {Array} the parsed crash parameter of every crash request
  */
@@ -426,5 +446,39 @@ describe("Crash filter tests", () => {
         }
         assert.deepStrictEqual(codes.sort(), ["w201 crashes", "w202 crashes", "w202 crashes", "w203 crashes", "w205 crashes"]);
         assert.equal(warnings.filter((line) => line.indexOf("record_error") !== -1).length, codes.length);
+    });
+
+    [
+        ["is not handled", (work) => work()],
+        ["is recorded", (work) => work().catch((err) => Countly.log_error(err))],
+    ].forEach((mistake) => {
+        it(`17- a failure of asynchronous work the filter starts that ${mistake[0]} does not stop the app`, async() => {
+            var calls = 0;
+            var isFailing = true;
+            await withOnlySdkListeners(async() => {
+                var warnings = initWithFilter((crash) => {
+                    calls++;
+                    // without the limit under test this would never end, and the test would hang instead of fail
+                    if (isFailing && calls < 1000) {
+                        mistake[1](async() => {
+                            throw new Error("the work of the filter failed");
+                        });
+                    }
+                    return crash;
+                });
+                Countly.track_errors();
+                Countly.log_error(new Error("one error of the app"));
+                await new Promise((resolve) => {
+                    setTimeout(resolve, 20);
+                });
+                assert.equal(calls, 100);
+                assert.equal(warnings.filter((line) => line.indexOf("times in this turn of the event loop") !== -1).length, 1);
+
+                isFailing = false;
+                Countly.log_error(new Error("the next error of the app"));
+                assert.equal(calls, 101);
+                assert.ok(queuedCrashes().pop()._error.indexOf("the next error") !== -1);
+            });
+        });
     });
 });
