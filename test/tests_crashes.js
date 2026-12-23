@@ -3,6 +3,7 @@
 var assert = require("assert");
 var Countly = require("../lib/countly");
 var hp = require("./helpers/helper_functions");
+var { startMockServer } = require("./helpers/mock_server");
 
 // init function
 function initMain() {
@@ -79,5 +80,221 @@ describe("Error handler registration logic", () => {
         assert.equal(process.listenerCount("uncaughtException"), uncaughtCount - 1);
         assert.equal(process.listenerCount("unhandledRejection"), rejectionCount - 1);
         done();
+    });
+});
+
+/**
+ * Initializes the SDK with the given crash filter and records the warning lines it logs
+ * @param {*} filter - value given as the crash_filter_callback init option
+ * @param {Object=} extra - init options to add
+ * @returns {Array} the warning lines, filled while the test runs
+ */
+function initWithFilter(filter, extra) {
+    var warnings = [];
+    Countly.init({
+        app_key: "YOUR_APP_KEY",
+        url: "https://try.count.ly",
+        interval: 10000,
+        max_events: -1,
+        crash_filter_callback: filter,
+        log_listener: (message, level) => {
+            if (level === "warning") {
+                warnings.push(message);
+            }
+        },
+        ...extra,
+    });
+    return warnings;
+}
+
+/**
+ * Lists the crash objects in the request queue
+ * @returns {Array} the parsed crash parameter of every crash request
+ */
+function queuedCrashes() {
+    return hp.readRequestQueue().filter((req) => req.crash).map((req) => JSON.parse(req.crash));
+}
+
+describe("Crash filter tests", () => {
+    beforeEach(async() => {
+        await hp.clearStorage();
+    });
+    afterEach(() => {
+        Countly.halt(true);
+    });
+
+    it("1- the filter sees the whole crash and what it returns is sent", () => {
+        var seen = null;
+        initWithFilter((crash) => {
+            seen = JSON.parse(JSON.stringify(crash));
+            crash._error = crash._error.replace(/secret-token-\d+/g, "[removed]");
+            crash._custom.filtered = "yes";
+            delete crash._custom.email;
+            return crash;
+        });
+        Countly.add_log("opened checkout");
+        Countly.log_error(new Error("payment failed for secret-token-123"), { email: "a@b.c", plan: "pro" });
+        assert.ok(seen._error.indexOf("secret-token-123") !== -1);
+        assert.equal(seen._logs, "opened checkout");
+        assert.deepStrictEqual(seen._custom, { email: "a@b.c", plan: "pro" });
+        assert.equal(seen._nonfatal, true);
+        assert.equal(seen._javascript, true);
+        assert.equal(typeof seen._os, "string");
+        var crashes = queuedCrashes();
+        assert.equal(crashes.length, 1);
+        assert.ok(crashes[0]._error.indexOf("payment failed for [removed]") !== -1);
+        assert.equal(crashes[0]._error.indexOf("secret-token"), -1);
+        assert.deepStrictEqual(crashes[0]._custom, { plan: "pro", filtered: "yes" });
+        assert.equal(crashes[0]._logs, "opened checkout");
+    });
+
+    it("2- a falsy return drops the crash and still clears its breadcrumbs", () => {
+        var calls = 0;
+        initWithFilter((crash) => {
+            calls++;
+            return calls === 1 ? null : crash;
+        });
+        Countly.add_log("first breadcrumb");
+        Countly.log_error(new Error("dropped"));
+        Countly.log_error(new Error("kept"));
+        var crashes = queuedCrashes();
+        assert.equal(calls, 2);
+        assert.equal(crashes.length, 1);
+        assert.ok(crashes[0]._error.indexOf("kept") !== -1);
+        assert.equal(typeof crashes[0]._logs, "undefined");
+    });
+
+    it("3- a filter that throws drops the crash, logs a warning and does not throw into the app", () => {
+        var calls = 0;
+        var warnings = initWithFilter(() => {
+            calls++;
+            if (calls === 1) {
+                throw new Error("filter bug");
+            }
+            return false;
+        });
+        Countly.add_log("before the throw");
+        assert.doesNotThrow(() => Countly.log_error(new Error("private data")));
+        assert.equal(queuedCrashes().length, 0);
+        assert.equal(warnings.filter((line) => line.indexOf("filter bug") !== -1).length, 1);
+    });
+
+    it("4- a return value that is not an object drops the crash with a warning", () => {
+        var results = ["text", 5, true, ["a"]];
+        var index = 0;
+        var warnings = initWithFilter(() => results[index++]);
+        results.forEach(() => Countly.log_error(new Error("not an object")));
+        assert.equal(index, results.length);
+        assert.equal(queuedCrashes().length, 0);
+        assert.equal(warnings.filter((line) => line.indexOf("crash_filter_callback") !== -1).length, results.length);
+    });
+
+    it("5- a promise, or an object without error text, drops the crash with a warning", () => {
+        var results = [(crash) => Promise.resolve(crash), (crash) => ({ _custom: crash._custom }), (crash) => Object.assign(crash, { _error: null })];
+        var index = 0;
+        var warnings = initWithFilter((crash) => results[index++](crash));
+        results.forEach(() => Countly.log_error(new Error("no usable crash")));
+        assert.equal(index, results.length);
+        assert.equal(queuedCrashes().length, 0);
+        assert.equal(warnings.filter((line) => line.indexOf("the crash is dropped") !== -1).length, results.length);
+    });
+
+    it("6- a filter that records a crash itself does not call itself again", () => {
+        var calls = 0;
+        var warnings = initWithFilter((crash) => {
+            calls++;
+            Countly.log_error(new Error("from inside the filter"));
+            return crash;
+        });
+        Countly.log_error(new Error("outer"));
+        var crashes = queuedCrashes();
+        assert.equal(calls, 1);
+        assert.equal(crashes.length, 1);
+        assert.ok(crashes[0]._error.indexOf("outer") !== -1);
+        assert.equal(warnings.filter((line) => line.indexOf("while crash_filter_callback runs") !== -1).length, 1);
+    });
+
+    it("7- without a filter, or with a filter that is not a function, the crash is sent as it is", () => {
+        var warnings = initWithFilter("not a function");
+        Countly.log_error(new Error("as it is"), { plan: "pro" });
+        var crashes = queuedCrashes();
+        assert.equal(crashes.length, 1);
+        assert.ok(crashes[0]._error.indexOf("as it is") !== -1);
+        assert.deepStrictEqual(crashes[0]._custom, { plan: "pro" });
+        assert.equal(warnings.filter((line) => line.indexOf("crash_filter_callback must be a function") !== -1).length, 1);
+        Countly.halt(true);
+        initMain();
+        Countly.log_error(new Error("no filter"));
+        assert.equal(queuedCrashes().length, 2);
+    });
+
+    it("8- the internal limits apply again to what the filter returns", () => {
+        initWithFilter((crash) => {
+            crash._error = `${"x".repeat(50)}\n`.repeat(10);
+            crash._custom = { long_value: "v".repeat(40), [`k${"e".repeat(40)}`]: 1, extra: 2, more: 3 };
+            crash._logs = ["one", "two", "three", "l".repeat(30)].join("\n");
+            return crash;
+        }, { max_stack_trace_lines_per_thread: 3, max_stack_trace_line_length: 20, max_value_size: 10, max_key_length: 8, max_segmentation_values: 2, max_breadcrumb_count: 2 });
+        Countly.log_error(new Error("short"));
+        var crash = queuedCrashes()[0];
+        assert.equal(crash._error, `${"x".repeat(20)}\n${"x".repeat(20)}\n${"x".repeat(20)}`);
+        assert.deepStrictEqual(crash._custom, { long_val: "v".repeat(10), keeeeeee: 1 });
+        assert.equal(crash._logs, `three\n${"l".repeat(10)}`);
+    });
+
+    it("9- a returned object JSON cannot encode is still sent without the parts it cannot encode", () => {
+        initWithFilter((crash) => {
+            crash._custom = { self: null, id: BigInt(7) }; // eslint-disable-line no-undef
+            crash._custom.self = crash._custom;
+            return crash;
+        });
+        assert.doesNotThrow(() => Countly.log_error(new Error("loop")));
+        var crash = queuedCrashes()[0];
+        assert.deepStrictEqual(crash._custom, { id: "7" });
+    });
+
+    it("10- a crash the SDK detects by itself goes through the filter", () => {
+        initWithFilter((crash) => {
+            crash._custom = { source: "filter" };
+            return crash;
+        });
+        Countly.track_errors();
+        // the test runner listens for rejections too, so only the SDK's own listener is called
+        var listeners = process.listeners("unhandledRejection");
+        listeners[listeners.length - 1](new Error("background job failed"));
+        var crashes = queuedCrashes();
+        assert.equal(crashes.length, 1);
+        assert.equal(crashes[0]._nonfatal, true);
+        assert.deepStrictEqual(crashes[0]._custom, { source: "filter" });
+    });
+
+    it("11- the server receives the filtered crash and nothing for a dropped one", async() => {
+        var server = await startMockServer();
+        try {
+            // a halt with true stops request processing, so this test resumes it to send to the server
+            Countly.halt(false);
+            initWithFilter((crash) => {
+                if (crash._error.indexOf("drop me") !== -1) {
+                    return null;
+                }
+                crash._error = "[redacted]";
+                return crash;
+            }, { url: server.url, interval: 50, device_id: "filter-user" });
+            Countly.log_error(new Error("drop me"));
+            Countly.log_error(new Error("card number 4111"));
+            var arrived = await server.waitFor((reqs) => reqs.some((r) => r.params.crash), 5000);
+            assert.ok(arrived, "the crash did not arrive");
+            var crashes = server.requests.filter((r) => r.params.crash);
+            assert.equal(crashes.length, 1);
+            assert.equal(crashes[0].params.device_id, "filter-user");
+            assert.equal(crashes[0].params.app_key, "YOUR_APP_KEY");
+            var crash = JSON.parse(crashes[0].params.crash);
+            assert.equal(crash._error, "[redacted]");
+            assert.equal(crash._nonfatal, true);
+        }
+        finally {
+            Countly.halt(true);
+            await server.close();
+        }
     });
 });
