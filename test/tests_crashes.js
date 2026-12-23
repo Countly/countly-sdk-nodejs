@@ -297,4 +297,35 @@ describe("Crash filter tests", () => {
             await server.close();
         }
     });
+
+    it("12- a returned object that cannot be read drops the crash, and the next crash is filtered again", () => {
+        var calls = 0;
+        var warnings = initWithFilter((crash) => {
+            calls++;
+            if (calls === 1) {
+                Object.defineProperty(crash, "_error", {
+                    get: () => {
+                        throw new Error("unreadable text");
+                    },
+                });
+            }
+            else if (calls === 2) {
+                Object.defineProperty(crash._custom, "plan", {
+                    enumerable: true,
+                    get: () => {
+                        throw new Error("unreadable segment");
+                    },
+                });
+            }
+            return crash;
+        });
+        assert.doesNotThrow(() => Countly.log_error(new Error("first")));
+        assert.doesNotThrow(() => Countly.log_error(new Error("second")));
+        Countly.log_error(new Error("third"));
+        assert.equal(calls, 3);
+        assert.ok(warnings.some((line) => line.indexOf("unreadable text") !== -1));
+        var texts = queuedCrashes().map((crash) => crash._error);
+        assert.ok(texts[texts.length - 1].indexOf("third") !== -1);
+        assert.equal(texts.filter((text) => text.indexOf("first") !== -1).length, 0);
+    });
 });
