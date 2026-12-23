@@ -76,9 +76,27 @@ describe("Crash safety tests", () => {
     it("5- safe copies serialize exactly like the original wherever the original can be serialized", () => {
         /* eslint-disable no-new-wrappers */
         const value = {
-            text: new String("boxed"), number: new Number(7), flag: new Boolean(false), when: new Date(0), list: [1, "a", null, undefined], skip: undefined, fn: () => 1, nested: { deep: [{ a: 1 }] },
+            text: new String("boxed"),
+            number: new Number(7),
+            flag: new Boolean(false),
+            when: new Date(0),
+            list: [1, "a", null, undefined, () => 1, Symbol("s")],
+            skip: undefined,
+            fn: () => 1,
+            symbol: Symbol("s"),
+            nested: { deep: [{ a: 1 }] },
+            fnWithJson: Object.assign(() => 1, { toJSON: () => "from a function" }),
+            copiesItself: {
+                secret: 1,
+                toJSON() {
+                    return { ...this, secret: "[hidden]" };
+                },
+            },
         };
         /* eslint-enable no-new-wrappers */
-        assert.equal(JSON.stringify(cc.makeJsonSafe(value)), JSON.stringify(value));
+        const copy = cc.makeJsonSafe(value);
+        assert.equal(JSON.stringify(copy), JSON.stringify(value));
+        assert.deepStrictEqual(Object.keys(copy), ["text", "number", "flag", "when", "list", "nested", "fnWithJson", "copiesItself"]);
+        assert.deepStrictEqual(copy.copiesItself, { secret: "[hidden]" });
     });
 });

@@ -600,4 +600,24 @@ describe("Crash filter tests", () => {
         var run = await runScript("crash_filter_process.js", { SCENARIO: "idle", STORAGE_DIR: makeTempDir("filter-idle") }, 20000);
         assert.equal(run.stdout.trim(), "filter calls: 101");
     });
+
+    it("27- a toJSON method that copies its own object is called once, like JSON.stringify does", () => {
+        initWithFilter((crash) => ({
+            ...crash,
+            toJSON() {
+                return { ...this, _error: "[hidden]" };
+            },
+        }));
+        Countly.log_error({ stack: "secret" });
+        assert.deepStrictEqual(queuedCrashes().map((crash) => crash._error), ["[hidden]"]);
+    });
+
+    it("28- a field the server needs that JSON leaves out drops the crash with a warning", () => {
+        var values = [() => "Linux", Symbol("Linux"), undefined];
+        var index = 0;
+        var warnings = initWithFilter((crash) => Object.assign(crash, { _os: values[index++] }));
+        values.forEach(() => Countly.log_error(new Error("without an operating system")));
+        assert.equal(queuedCrashes().length, 0);
+        assert.equal(warnings.filter((line) => line.indexOf("has no [_os]") !== -1).length, values.length);
+    });
 });
