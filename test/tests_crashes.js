@@ -620,4 +620,13 @@ describe("Crash filter tests", () => {
         assert.equal(queuedCrashes().length, 0);
         assert.equal(warnings.filter((line) => line.indexOf("has no [_os]") !== -1).length, values.length);
     });
+
+    it("29- the same values in another order are no change", () => {
+        var reverse = (object) => Object.keys(object).reverse().reduce((copy, key) => ({ ...copy, [key]: object[key] }), {});
+        initWithFilter((crash) => reverse({ ...crash, _custom: reverse(crash._custom) }));
+        Countly.log_error({ stack: "text" }, { plan: "pro", team: "core" });
+        var crash = queuedCrashes()[0];
+        assert.equal(crash._ob, 0);
+        assert.deepStrictEqual(Object.keys(crash._custom), ["team", "plan"]);
+    });
 });
