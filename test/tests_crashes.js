@@ -498,4 +498,11 @@ describe("Crash filter tests", () => {
             Countly.halt(true);
         });
     });
+
+    it("19- the JSON of the returned object is sent, so that its toJSON can hide private data", () => {
+        initWithFilter((crash) => ({ raw: crash, _error: crash._error, toJSON: () => ({ ...crash, _error: "[hidden]" }) }));
+        Countly.log_error({ stack: "secret" });
+        assert.equal(queuedCrashes()[0]._error, "[hidden]");
+        assert.equal(hp.readRequestQueue()[0].crash.indexOf("secret"), -1);
+    });
 });
