@@ -9,7 +9,9 @@
 - Added the method `change_app_key` that changes the app key after init
 - Added the queue methods `flush_queues`, `replace_all_app_keys_in_queue_with_current_app_key` and `remove_different_app_keys_from_queue`
 - Added the `enable_request_compression` init option. Request bodies between 1 KB and 1 MB are then sent gzip-compressed, once the server's SDK behavior settings answer says it reads them
-- Added the `crash_filter_callback` init option, a function that receives every crash before it is queued, with its breadcrumbs and custom segments. It returns the crash to send, changed or not, or a falsy value to drop it. The function must return right away, not a promise. A crash is also dropped when the function throws an error, or returns something other than an object or one without the error text in `_error`
+- Added the `crash_filter_callback` init option, a function that receives every crash before it is queued and returns the crash to send, changed or not, or a falsy value to drop it:
+  - It must return right away, not a promise. A crash is also dropped when the function throws an error, or returns something other than an object with the error text in `_error`
+  - Every cluster worker needs the option in its own `init`, and crashes sent with `CountlyBulk` or `Countly.request` do not pass it
 
 - Mitigated an issue where the health check counted every failed request as an SDK error
 - Mitigated an issue where every call without consent was logged as an error
