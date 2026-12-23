@@ -1,10 +1,12 @@
 /* eslint-disable no-console */
 /* global runthis */
 var assert = require("assert");
+var path = require("path");
 var Countly = require("../lib/countly");
 var cc = require("../lib/countly-common");
 var hp = require("./helpers/helper_functions");
 var { startMockServer } = require("./helpers/mock_server");
+var { runScript, makeTempDir, removeTempDirs, readStoredFile } = require("./helpers/run_script");
 
 // init function
 function initMain() {
@@ -156,6 +158,7 @@ describe("Crash filter tests", () => {
     });
     afterEach(() => {
         Countly.halt(true);
+        removeTempDirs();
     });
 
     it("1- the filter sees the whole crash and what it returns is sent", () => {
@@ -575,5 +578,15 @@ describe("Crash filter tests", () => {
         initMain();
         Countly.log_error({ stack: "no filter" });
         assert.equal(typeof queuedCrashes().pop()._ob, "undefined");
+    });
+
+    it("24- the crash that ends the process is kept also after 100 calls of the filter in one turn", async() => {
+        var dir = makeTempDir("filter-uncaught");
+        var run = await runScript("crash_filter_process.js", { SCENARIO: "uncaught", STORAGE_DIR: dir }, 20000);
+        assert.equal(run.code, 1);
+        var crashes = readStoredFile(path.join(dir, "__cly_queue.json"), "cly_queue").filter((req) => req.crash).map((req) => JSON.parse(req.crash));
+        assert.equal(crashes.length, 101);
+        assert.ok(crashes[100]._error.indexOf("uncaught failure") !== -1);
+        assert.equal(crashes[100]._nonfatal, false);
     });
 });

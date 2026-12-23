@@ -11,7 +11,7 @@
 - Added the `enable_request_compression` init option. Request bodies between 1 KB and 1 MB are then sent gzip-compressed, once the server's SDK behavior settings answer says it reads them
 - Added the `crash_filter_callback` init option, a function that receives every crash before it is queued and returns the crash to send, changed or not, or a falsy value to drop it:
   - It must return right away, not a promise. A crash is also dropped when the function throws an error, or returns something other than an object with `_error`, `_os` and `_app_version`, which the server needs
-  - It is called at most 100 times in one turn of the event loop, and further crashes in that turn are dropped, so that failing asynchronous work it starts cannot block the app
+  - So that failing asynchronous work it starts cannot block the app, it is called at most 100 times in one turn of the event loop. Further crashes in that turn are dropped, except the one that ends the process
   - The crash tells the server in `_ob` which of its parts the function changed
   - Every cluster worker needs the option in its own `init`, and crashes sent with `CountlyBulk` or `Countly.request` do not pass it
 
