@@ -589,4 +589,15 @@ describe("Crash filter tests", () => {
         assert.ok(crashes[100]._error.indexOf("uncaught failure") !== -1);
         assert.equal(crashes[100]._nonfatal, false);
     });
+
+    it("25- a crash the filter drops while the process ends does not keep it running", async() => {
+        var run = await runScript("crash_filter_process.js", { SCENARIO: "beforeExit", STORAGE_DIR: makeTempDir("filter-exit") }, 20000);
+        assert.equal(run.stdout.trim(), "beforeExit calls: 1");
+        assert.equal(run.code, 0);
+    });
+
+    it("26- the next work of the app gets its own filter calls, also when the process was idle in between", async() => {
+        var run = await runScript("crash_filter_process.js", { SCENARIO: "idle", STORAGE_DIR: makeTempDir("filter-idle") }, 20000);
+        assert.equal(run.stdout.trim(), "filter calls: 101");
+    });
 });
