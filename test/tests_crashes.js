@@ -536,4 +536,21 @@ describe("Crash filter tests", () => {
         assert.deepStrictEqual(codes, []);
         assert.equal(warnings.filter((line) => line.indexOf("record_error") !== -1).length, 0);
     });
+
+    it("22- the limits apply to breadcrumbs in an array, and values of another type are left out", () => {
+        var results = [
+            (crash) => Object.assign(crash, { _logs: crash._logs.split("\n").concat("x".repeat(30)), _custom: "v".repeat(50) }),
+            (crash) => Object.assign(crash, { _logs: { first: "one" }, _custom: ["pro"] }),
+        ];
+        var index = 0;
+        var warnings = initWithFilter((crash) => results[index++](crash), { max_value_size: 10 });
+        results.forEach(() => {
+            Countly.add_log("one");
+            Countly.log_error({ stack: "short" }, { plan: "pro" });
+        });
+        var crashes = queuedCrashes();
+        assert.deepStrictEqual(crashes.map((crash) => crash._logs), [`one\n${"x".repeat(10)}`, undefined]);
+        assert.deepStrictEqual(crashes.map((crash) => crash._custom), [undefined, undefined]);
+        assert.deepStrictEqual(warnings.filter((line) => line.indexOf("wrong type") !== -1).map((line) => line.match(/\[(\w+)\]/)[1]), ["_custom", "_logs", "_custom"]);
+    });
 });
