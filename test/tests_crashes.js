@@ -224,8 +224,15 @@ describe("Crash filter tests", () => {
         assert.equal(warnings.filter((line) => line.indexOf("crash_filter_callback") !== -1).length, results.length);
     });
 
-    it("5- a promise, or an object without error text, drops the crash with a warning", () => {
-        var results = [(crash) => Promise.resolve(crash), (crash) => ({ _custom: crash._custom }), (crash) => Object.assign(crash, { _error: null })];
+    it("5- a promise, or an object without a field the server needs, drops the crash with a warning", () => {
+        var results = [
+            (crash) => Promise.resolve(crash),
+            (crash) => ({ _custom: crash._custom }),
+            (crash) => Object.assign(crash, { _error: null }),
+            (crash) => Object.assign(crash, { _error: { text: "not a text" } }),
+            (crash) => ({ _error: crash._error, _app_version: crash._app_version }),
+            (crash) => Object.assign(crash, { _app_version: "" }),
+        ];
         var index = 0;
         var warnings = initWithFilter((crash) => results[index++](crash));
         results.forEach(() => Countly.log_error(new Error("no usable crash")));
@@ -424,7 +431,7 @@ describe("Crash filter tests", () => {
         var crashes = queuedCrashes();
         assert.equal(crashes.length, 1);
         assert.deepStrictEqual([crashes[0]._error, crashes[0]._custom], ["", { clear: false }]);
-        assert.equal(warnings.filter((line) => line.indexOf("has no error text") !== -1).length, 1);
+        assert.equal(warnings.filter((line) => line.indexOf("has no [_error]") !== -1).length, 1);
     });
 
     it("16- what the filter makes too long is logged and counted for the health check", () => {
