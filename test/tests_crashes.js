@@ -2,6 +2,7 @@
 /* global runthis */
 var assert = require("assert");
 var Countly = require("../lib/countly");
+var cc = require("../lib/countly-common");
 var hp = require("./helpers/helper_functions");
 var { startMockServer } = require("./helpers/mock_server");
 
@@ -390,5 +391,26 @@ describe("Crash filter tests", () => {
         assert.equal(crashes.length, 1);
         assert.deepStrictEqual([crashes[0]._error, crashes[0]._custom], ["", { clear: false }]);
         assert.equal(warnings.filter((line) => line.indexOf("has no error text") !== -1).length, 1);
+    });
+
+    it("16- what the filter makes too long is logged and counted for the health check", () => {
+        var limits = { max_stack_trace_lines_per_thread: 3, max_stack_trace_line_length: 20, max_value_size: 10, max_key_length: 8, max_segmentation_values: 2 };
+        var warnings = initWithFilter((crash) => {
+            crash._error = `${"x".repeat(50)}\n`.repeat(10);
+            crash._custom = { value: "v".repeat(40), [`k${"e".repeat(40)}`]: 1, extra: 2 };
+            crash._logs = "l".repeat(30);
+            return crash;
+        }, limits);
+        var codes = [];
+        var count = cc.onLogCode;
+        cc.onLogCode = (code, area) => codes.push(`${code} ${area}`);
+        try {
+            Countly.log_error({ stack: "short" });
+        }
+        finally {
+            cc.onLogCode = count;
+        }
+        assert.deepStrictEqual(codes.sort(), ["w201 crashes", "w202 crashes", "w202 crashes", "w203 crashes", "w205 crashes"]);
+        assert.equal(warnings.filter((line) => line.indexOf("record_error") !== -1).length, codes.length);
     });
 });
