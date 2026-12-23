@@ -512,4 +512,28 @@ describe("Crash filter tests", () => {
         assert.equal(queuedCrashes()[0]._error, "[hidden]");
         assert.equal(hp.readRequestQueue()[0].crash.indexOf("secret"), -1);
     });
+
+    it("20- breadcrumbs of several lines stay complete when the filter changes one", () => {
+        initWithFilter((crash) => Object.assign(crash, { _logs: crash._logs.replace("secret", "[hidden]") }), { max_breadcrumb_count: 3 });
+        ["first", "secret", "last"].forEach((text) => Countly.add_log(`${text}\nline two\nline three`));
+        Countly.log_error(new Error("with breadcrumbs"));
+        assert.equal(queuedCrashes()[0]._logs, ["first", "[hidden]", "last"].map((text) => `${text}\nline two\nline three`).join("\n"));
+    });
+
+    it("21- breadcrumbs the filter leaves alone are not reported as cut", () => {
+        var warnings = initWithFilter((crash) => crash, { max_value_size: 10 });
+        var codes = [];
+        var count = cc.onLogCode;
+        Countly.add_log(["GET", "/orders/1"]);
+        cc.onLogCode = (code) => codes.push(code);
+        try {
+            Countly.log_error({ stack: "short" });
+        }
+        finally {
+            cc.onLogCode = count;
+        }
+        assert.ok(queuedCrashes()[0]._logs.length > 10);
+        assert.deepStrictEqual(codes, []);
+        assert.equal(warnings.filter((line) => line.indexOf("record_error") !== -1).length, 0);
+    });
 });
