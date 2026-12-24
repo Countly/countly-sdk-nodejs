@@ -6,6 +6,7 @@ const CountlyStorage = require("../lib/countly-storage");
 const hp = require("./helpers/helper_functions");
 const { startMockServer } = require("./helpers/mock_server");
 const { makeTempDir, removeTempDirs, readStoredFile } = require("./helpers/run_script");
+const { waitUntil } = require("./helpers/behavior_settings");
 
 const KEY_A = "app-key-a";
 const KEY_B = "app-key-b";
@@ -304,9 +305,11 @@ describe("Server URL and app key change tests", () => {
         assert.deepStrictEqual(replaced.map((r) => r.app_key), [KEY_B, KEY_B, KEY_B, KEY_B, KEY_B]);
         replaced.forEach((r, i) => assert.strictEqual(r, queued[i]));
         assert.equal(replaced[1].device_id, "raw-user");
-        await sleep(100);
-        const stored = readStoredFile(path.join(CountlyStorage.getStoragePath(), "__cly_queue.json"), "cly_queue");
-        assert.deepStrictEqual(stored.map((r) => r.app_key), [KEY_B, KEY_B, KEY_B, KEY_B, KEY_B]);
+        const file = path.join(CountlyStorage.getStoragePath(), "__cly_queue.json");
+        const storedKeys = () => (readStoredFile(file, "cly_queue") || []).map((r) => r.app_key).join();
+        const expected = [KEY_B, KEY_B, KEY_B, KEY_B, KEY_B].join();
+        await waitUntil(() => storedKeys() === expected, 5000);
+        assert.equal(storedKeys(), expected);
     });
 
     it("8- remove_different_app_keys_from_queue removes the queued requests of other app keys and leaves the event queue alone", () => {

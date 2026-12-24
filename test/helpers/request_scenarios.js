@@ -13,7 +13,9 @@ const MASK = "<masked>";
 const MASKED_PARAMS = ["timestamp", "hour", "dow", "tz", "sdk_version", "av", "rr", "checksum", "checksum256", "session_duration"];
 const JSON_PARAMS = ["events", "metrics", "user_details", "crash", "consent", "hc"];
 const MASKED_EVENT_FIELDS = ["timestamp", "hour", "dow", "id", "pvid", "cvid", "peid"];
-const MASKED_CRASH_FIELDS = ["_error", "_run", "_os", "_os_version"];
+const MASKED_CRASH_FIELDS = ["_error", "_run", "_os", "_os_version", "_cpu", "_ram_current", "_ram_total", "_disk_current", "_disk_total"];
+// the crash's custom "node_version" is the Node.js version the SDK runs on
+const MASKED_CRASH_CUSTOM = ["node_version"];
 // a view's "segment" is the operating system the SDK runs on
 const MASKED_VIEW_SEGMENTS = ["segment"];
 const MAX_INT = 2147483647;
@@ -161,7 +163,11 @@ function maskedJson(name, value) {
         });
     }
     if (name === "crash" && value && typeof value === "object") {
-        return masked(value, MASKED_CRASH_FIELDS);
+        const crash = masked(value, MASKED_CRASH_FIELDS);
+        if (crash._custom && typeof crash._custom === "object") {
+            crash._custom = masked(crash._custom, MASKED_CRASH_CUSTOM);
+        }
+        return crash;
     }
     return value;
 }

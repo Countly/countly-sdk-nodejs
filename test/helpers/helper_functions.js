@@ -215,6 +215,8 @@ function crashRequestValidator(validator, nonfatal) {
     assert.ok(crash._app_version);
     assert.ok(typeof crash._run !== 'undefined');
     assert.ok(typeof crash._custom !== 'undefined');
+    assert.ok(crash._cpu);
+    assert.ok(crash._ram_total > 0);
     assert.equal(nonfatal, crash._nonfatal);
     assert.equal(true, crash._javascript);
     assert.equal(true, crash._not_os_specific);

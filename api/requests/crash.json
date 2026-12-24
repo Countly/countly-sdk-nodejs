@@ -49,9 +49,13 @@
       "app_key": "parity-app-key",
       "crash": {
         "_app_version": "0.0",
+        "_cpu": "<masked>",
         "_custom": {
+          "node_version": "<masked>",
           "tier": "gold"
         },
+        "_disk_current": "<masked>",
+        "_disk_total": "<masked>",
         "_error": "<masked>",
         "_javascript": true,
         "_logs": "breadcrumb one",
@@ -59,6 +63,8 @@
         "_not_os_specific": true,
         "_os": "<masked>",
         "_os_version": "<masked>",
+        "_ram_current": "<masked>",
+        "_ram_total": "<masked>",
         "_run": "<masked>"
       },
       "device_id": "parity-device-001",

@@ -1,6 +1,7 @@
 /* eslint-disable no-console */
 /* global runthis */
 var assert = require("assert");
+var os = require("os");
 var path = require("path");
 var Countly = require("../lib/countly");
 var cc = require("../lib/countly-common");
@@ -184,7 +185,7 @@ describe("Crash filter tests", () => {
         Countly.log_error(new Error("payment failed for secret-token-123"), { email: "a@b.c", plan: "pro" });
         assert.ok(seen._error.indexOf("secret-token-123") !== -1);
         assert.equal(seen._logs, "opened checkout");
-        assert.deepStrictEqual(seen._custom, { email: "a@b.c", plan: "pro" });
+        assert.deepStrictEqual(seen._custom, { email: "a@b.c", plan: "pro", node_version: process.version });
         assert.equal(seen._nonfatal, true);
         assert.equal(seen._javascript, true);
         assert.equal(typeof seen._os, "string");
@@ -192,7 +193,7 @@ describe("Crash filter tests", () => {
         assert.equal(crashes.length, 1);
         assert.ok(crashes[0]._error.indexOf("payment failed for [removed]") !== -1);
         assert.equal(crashes[0]._error.indexOf("secret-token"), -1);
-        assert.deepStrictEqual(crashes[0]._custom, { plan: "pro", filtered: "yes" });
+        assert.deepStrictEqual(crashes[0]._custom, { plan: "pro", filtered: "yes", node_version: process.version });
         assert.equal(crashes[0]._logs, "opened checkout");
     });
 
@@ -275,7 +276,7 @@ describe("Crash filter tests", () => {
         var crashes = queuedCrashes();
         assert.equal(crashes.length, 1);
         assert.ok(crashes[0]._error.indexOf("as it is") !== -1);
-        assert.deepStrictEqual(crashes[0]._custom, { plan: "pro" });
+        assert.deepStrictEqual(crashes[0]._custom, { plan: "pro", node_version: process.version });
         assert.equal(warnings.filter((line) => line.indexOf("crash_filter_callback must be a function") !== -1).length, 1);
         Countly.halt(true);
         initMain();
@@ -421,7 +422,8 @@ describe("Crash filter tests", () => {
             Countly.log_error(error, { plan: "pro" });
             var crash = queuedCrashes().pop();
             Countly.halt(true);
-            delete crash._run;
+            // these change from one crash to the next
+            ["_run", "_ram_current", "_disk_current"].forEach((field) => delete crash[field]);
             return crash;
         };
         var unfiltered = record(undefined);
@@ -443,7 +445,7 @@ describe("Crash filter tests", () => {
         Countly.log_error(new Error("removed by the filter"), { clear: true });
         var crashes = queuedCrashes();
         assert.equal(crashes.length, 1);
-        assert.deepStrictEqual([crashes[0]._error, crashes[0]._custom], ["", { clear: false }]);
+        assert.deepStrictEqual([crashes[0]._error, crashes[0]._custom], ["", { clear: false, node_version: process.version }]);
         assert.equal(warnings.filter((line) => line.indexOf("has no [_error]") !== -1).length, 1);
     });
 
@@ -637,7 +639,7 @@ describe("Crash filter tests", () => {
         Countly.log_error({ stack: "text" }, { plan: "pro", team: "core" });
         var crash = queuedCrashes()[0];
         assert.equal(crash._ob, 0);
-        assert.deepStrictEqual(Object.keys(crash._custom), ["team", "plan"]);
+        assert.deepStrictEqual(Object.keys(crash._custom), ["team", "plan", "node_version"]);
     });
 
     it("30- a new object without the flags of the crash keeps them, so a handled error stays non-fatal", () => {
@@ -672,5 +674,46 @@ describe("Crash filter tests", () => {
         initWithFilter((crash) => crash);
         Countly.log_error(new Error("first of the next start"));
         assert.equal(queuedCrashes().length, 1);
+    });
+
+    it("33- the filter sees the state of the machine and the Node.js version, and what it removes is not sent", () => {
+        var metrics = ["_cpu", "_ram_current", "_ram_total", "_disk_current", "_disk_total"];
+        var seen = null;
+        initWithFilter((crash) => {
+            seen = JSON.parse(JSON.stringify(crash));
+            metrics.forEach((field) => delete crash[field]);
+            delete crash._custom.node_version;
+            return crash;
+        });
+        Countly.log_error({ stack: "text" }, { plan: "pro" });
+        assert.equal(seen._cpu, os.arch());
+        assert.equal(seen._ram_total, Math.floor(os.totalmem() / 1048576));
+        assert.deepStrictEqual(seen._custom, { plan: "pro", node_version: process.version });
+        var crash = queuedCrashes()[0];
+        assert.deepStrictEqual(metrics.filter((field) => field in crash), []);
+        assert.deepStrictEqual(crash._custom, { plan: "pro" });
+        assert.equal(crash._ob, 10);
+    });
+
+    it("34- the limits do not cut the Node.js version of the SDK, and it gives way to segments the filter adds", () => {
+        var changes = [
+            [{}, { plan: "pro", node_version: process.version }, 0],
+            [{ team_name: "core team" }, { plan: "pro", team_nam: "core", node_version: process.version }, 8],
+            [{ team: "core", tier: "gold" }, { plan: "pro", team: "core", tier: "gold" }, 8],
+            [{ node_version: "hidden" }, { plan: "pro", node_ver: "hidd" }, 8],
+        ];
+        var index = 0;
+        var warnings = initWithFilter((crash) => {
+            Object.assign(crash._custom, changes[index++][0]);
+            return crash;
+        }, { max_key_length: 8, max_value_size: 4, max_segmentation_values: 3 });
+        changes.forEach((change) => {
+            Countly.log_error({ stack: "text" }, { plan: "pro" });
+            var crash = queuedCrashes().pop();
+            assert.deepStrictEqual(crash._custom, change[1]);
+            assert.equal(crash._ob, change[2]);
+        });
+        // two for the second crash and two for the last: a key and a value each
+        assert.equal(warnings.filter((line) => line.indexOf("record_error") !== -1).length, 4);
     });
 });
