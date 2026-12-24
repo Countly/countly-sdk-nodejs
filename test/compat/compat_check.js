@@ -195,6 +195,10 @@ async function checkTracking() {
     check("view sent", events.some((e) => e.key === "[CLY]_view" && e.segmentation.name === "Compat Home"));
     check("user details sent", mock.requests.some((r) => r.params.user_details && JSON.parse(r.params.user_details).name === "Compat User"));
     check("crash sent", mock.requests.some((r) => r.params.crash && JSON.parse(r.params.crash)._error.indexOf("compat error") !== -1));
+    var crashRequest = mock.requests.find((r) => r.params.crash);
+    var crash = crashRequest ? JSON.parse(crashRequest.params.crash) : {};
+    check("crash carries CPU, RAM and Node.js version", crash._cpu === os.arch() && crash._ram_total > 0 && crash._ram_current > 0 && crash._custom.node_version === process.version);
+    check("crash carries disk space where Node.js can read it", typeof fs.statfsSync === "function" ? crash._disk_total > 0 && crash._disk_current > 0 : !("_disk_total" in crash));
     check("new user's event sent with the new device ID", events.some((e) => e.key === "compat_after_switch" && e.device_id === "compat-user-2"));
     var idFile = path.join(storage, "__cly_id.json");
     check("device ID stored on disk", fs.existsSync(idFile) && fs.readFileSync(idFile, "utf8").indexOf("compat-user-2") !== -1);
