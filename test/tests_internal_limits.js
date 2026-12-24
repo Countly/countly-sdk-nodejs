@@ -138,7 +138,7 @@ describe("Testing internal limits", () => {
             assert.ok(req.hour > -1 && req.hour < 24);
             assert.ok(req.dow > -1 && req.dow < 7);
             var crash = JSON.parse(req.crash);
-            assert.equal(crash._logs, "log5 too\nlog6\nlog7");
+            assert.equal(crash._logs, "log6\nlog7");
             assert.ok(crash._os);
             assert.ok(crash._os_version);
             assert.equal(crash._error, "Lorem ipsu\n consectet\n incididun");

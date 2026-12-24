@@ -10,7 +10,7 @@ Countly.init({
     interval: 200,
 });
 Countly.track_errors();
-Promise.reject(new Error("unhandled payment failure"));
+Promise.reject(process.env.WITHOUT_TEXT ? Object.create(null) : new Error("unhandled payment failure"));
 setTimeout(() => {
     console.log("still running");
     process.exit(0);
