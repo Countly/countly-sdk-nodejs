@@ -152,8 +152,9 @@ describe("Storage safety tests", () => {
         assert.equal(CountlyStorage.getStoragePath(), dir);
         assert.equal(bulk._getStorage().getStorageType(), StorageTypes.MEMORY);
         Countly.add_event({ key: "after_bulk" });
-        await sleep(300);
-        const stored = readStoredFile(path.join(dir, "__cly_event.json"), "cly_event");
+        const file = path.join(dir, "__cly_event.json");
+        await waitUntil(() => (readStoredFile(file, "cly_event") || []).length > 0, 5000);
+        const stored = readStoredFile(file, "cly_event");
         assert.ok(Array.isArray(stored), "the SDK stopped writing its event file");
         assert.deepStrictEqual(stored.map((e) => e.key), ["after_bulk"]);
     });
