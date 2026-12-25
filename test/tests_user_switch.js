@@ -61,6 +61,26 @@ describe("User switch and consent tests", () => {
         assert.equal(consents[1].users, true);
     });
 
+    it("1b- the consent state is sent once after init, and only when consent is required", async() => {
+        const states = () => hp.readRequestQueue().filter((r) => r.consent).map((r) => JSON.parse(r.consent));
+        initMain({ require_consent: true });
+        await sleep(1100);
+        assert.equal(states().length, 1);
+        assert.deepStrictEqual(Object.keys(states()[0]), Countly.features);
+        assert.ok(Object.values(states()[0]).every((given) => given === false));
+
+        await hp.clearStorage();
+        initMain({ require_consent: true });
+        Countly.add_consent("events");
+        await sleep(1100);
+        assert.equal(states().length, 1, "a change right after init goes into the same request");
+        assert.equal(states()[0].events, true);
+
+        await hp.clearStorage();
+        initMain();
+        await sleep(1100);
+        assert.equal(states().length, 0);
+    });
     it("2- removing consent for a feature group clears the group as well", () => {
         initMain({ require_consent: true, device_id: "group-user" });
         Countly.group_features({ activity: ["sessions", "events"] });
