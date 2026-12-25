@@ -20,6 +20,7 @@
   - Every cluster worker needs the option in its own `init`, and crashes sent with `CountlyBulk` or `Countly.request` do not pass it
 
 - Mitigated an issue where the health check counted every failed request as an SDK error
+- Mitigated an issue where queued requests did not carry the app version
 - Mitigated an issue where every call without consent was logged as an error
 - Mitigated an issue where `add_consent` and `remove_consent` threw an error when called without a feature
 - Mitigated an issue where `add_event` and `end_event` threw an error when called without an event

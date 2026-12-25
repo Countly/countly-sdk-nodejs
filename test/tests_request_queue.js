@@ -52,6 +52,12 @@ describe("Request queue tests", () => {
             done();
         }, hp.sWait);
     });
+    it("Every queued request carries the app version", () => {
+        initMain({ app_version: "3.2.1" });
+        Countly.begin_session();
+        Countly.user_details({ name: "versionCheck" });
+        assert.deepStrictEqual(hp.readRequestQueue().map((request) => request.av), ["3.2.1", "3.2.1"]);
+    });
     it("Events are batched into requests in recording order", (done) => {
         // initialize SDK with a small batch size and a short processing interval
         initMain({ max_events: 2, interval: 500 });

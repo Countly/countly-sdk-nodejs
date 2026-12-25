@@ -47,6 +47,7 @@
     "path": "/i",
     "params": {
       "app_key": "parity-app-key",
+      "av": "<masked>",
       "begin_session": "1",
       "device_id": "parity-device-001",
       "dow": "<masked>",
@@ -67,6 +68,7 @@
     "path": "/i",
     "params": {
       "app_key": "parity-app-key",
+      "av": "<masked>",
       "device_id": "parity-device-002",
       "dow": "<masked>",
       "hour": "<masked>",
@@ -98,6 +100,7 @@
     "path": "/i",
     "params": {
       "app_key": "parity-app-key",
+      "av": "<masked>",
       "device_id": "parity-device-002",
       "dow": "<masked>",
       "events": [
@@ -138,6 +141,7 @@
     "path": "/i",
     "params": {
       "app_key": "parity-app-key",
+      "av": "<masked>",
       "device_id": "parity-device-002",
       "dow": "<masked>",
       "end_session": "1",
@@ -154,6 +158,7 @@
     "path": "/i",
     "params": {
       "app_key": "parity-app-key",
+      "av": "<masked>",
       "begin_session": "1",
       "device_id": "parity-device-003",
       "dow": "<masked>",
@@ -174,6 +179,7 @@
     "path": "/i",
     "params": {
       "app_key": "parity-app-key",
+      "av": "<masked>",
       "device_id": "parity-device-003",
       "dow": "<masked>",
       "end_session": "1",
@@ -190,6 +196,7 @@
     "path": "/i",
     "params": {
       "app_key": "parity-app-key",
+      "av": "<masked>",
       "device_id": "parity-device-003",
       "dow": "<masked>",
       "events": [
