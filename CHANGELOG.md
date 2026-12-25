@@ -21,6 +21,7 @@
 
 - Mitigated an issue where the health check counted every failed request as an SDK error
 - Mitigated an issue where every call without consent was logged as an error
+- Mitigated an issue where events recorded before `end_session` or `user_details` were sent after them
 - Mitigated an issue where `add_consent` and `remove_consent` threw an error when called without a feature
 - Mitigated an issue where `add_event` and `end_event` threw an error when called without an event
 - Mitigated an issue where events added to `CountlyBulk` ignored its `max_key_length`, `max_value_size` and `max_segmentation_values` limits

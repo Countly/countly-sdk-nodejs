@@ -52,6 +52,26 @@ describe("Request queue tests", () => {
             done();
         }, hp.sWait);
     });
+    it("Recorded events are queued before user details and before the session ends", () => {
+        initMain();
+        Countly.begin_session();
+        Countly.add_event({ key: "before_details" });
+        Countly.user_details({ name: "orderCheck" });
+        Countly.add_event({ key: "before_property" });
+        Countly.userData.set("plan", "pro");
+        Countly.userData.save();
+        Countly.track_view("Home");
+        Countly.end_session();
+
+        var order = hp.readRequestQueue().map((request) => {
+            if (request.events) {
+                return JSON.parse(request.events).map((event) => event.key);
+            }
+            return Object.keys(request).filter((name) => ["begin_session", "user_details", "end_session"].indexOf(name) !== -1)[0];
+        });
+        assert.deepStrictEqual(order, ["begin_session", ["before_details"], "user_details", ["before_property"], "user_details", ["[CLY]_view", "[CLY]_view"], "end_session"]);
+        assert.equal(hp.readEventQueue().length, 0);
+    });
     it("Events are batched into requests in recording order", (done) => {
         // initialize SDK with a small batch size and a short processing interval
         initMain({ max_events: 2, interval: 500 });
