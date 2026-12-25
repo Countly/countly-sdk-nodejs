@@ -86,6 +86,7 @@ const SCENARIOS = {
     consent: {
         config: { require_consent: true },
         run: async(settle) => {
+            await settle();
             Countly.add_consent(["sessions", "events"]);
             Countly.begin_session();
             Countly.add_event({ key: "consented" });

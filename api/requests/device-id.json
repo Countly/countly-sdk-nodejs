@@ -47,6 +47,7 @@
     "path": "/i",
     "params": {
       "app_key": "parity-app-key",
+      "av": "<masked>",
       "begin_session": "1",
       "device_id": "parity-device-001",
       "dow": "<masked>",
@@ -67,6 +68,7 @@
     "path": "/i",
     "params": {
       "app_key": "parity-app-key",
+      "av": "<masked>",
       "device_id": "parity-device-002",
       "dow": "<masked>",
       "hour": "<masked>",
@@ -98,14 +100,18 @@
     "path": "/i",
     "params": {
       "app_key": "parity-app-key",
+      "av": "<masked>",
       "device_id": "parity-device-002",
       "dow": "<masked>",
       "events": [
         {
           "count": 1,
+          "cvid": "<masked>",
           "dow": "<masked>",
           "hour": "<masked>",
+          "id": "<masked>",
           "key": "after_merge",
+          "peid": "<masked>",
           "segmentation": {},
           "timestamp": "<masked>"
         }
@@ -138,6 +144,7 @@
     "path": "/i",
     "params": {
       "app_key": "parity-app-key",
+      "av": "<masked>",
       "device_id": "parity-device-002",
       "dow": "<masked>",
       "end_session": "1",
@@ -154,6 +161,7 @@
     "path": "/i",
     "params": {
       "app_key": "parity-app-key",
+      "av": "<masked>",
       "begin_session": "1",
       "device_id": "parity-device-003",
       "dow": "<masked>",
@@ -174,13 +182,25 @@
     "path": "/i",
     "params": {
       "app_key": "parity-app-key",
+      "av": "<masked>",
       "device_id": "parity-device-003",
       "dow": "<masked>",
-      "end_session": "1",
+      "events": [
+        {
+          "count": 1,
+          "cvid": "<masked>",
+          "dow": "<masked>",
+          "hour": "<masked>",
+          "id": "<masked>",
+          "key": "after_new_id",
+          "peid": "<masked>",
+          "segmentation": {},
+          "timestamp": "<masked>"
+        }
+      ],
       "hour": "<masked>",
       "sdk_name": "javascript_native_nodejs",
       "sdk_version": "<masked>",
-      "session_duration": "<masked>",
       "t": "0",
       "timestamp": "<masked>",
       "tz": "<masked>"
@@ -190,21 +210,14 @@
     "path": "/i",
     "params": {
       "app_key": "parity-app-key",
+      "av": "<masked>",
       "device_id": "parity-device-003",
       "dow": "<masked>",
-      "events": [
-        {
-          "count": 1,
-          "dow": "<masked>",
-          "hour": "<masked>",
-          "key": "after_new_id",
-          "segmentation": {},
-          "timestamp": "<masked>"
-        }
-      ],
+      "end_session": "1",
       "hour": "<masked>",
       "sdk_name": "javascript_native_nodejs",
       "sdk_version": "<masked>",
+      "session_duration": "<masked>",
       "t": "0",
       "timestamp": "<masked>",
       "tz": "<masked>"

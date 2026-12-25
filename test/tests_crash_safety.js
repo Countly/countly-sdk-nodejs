@@ -22,7 +22,7 @@ async function checkBigIntScript(storageType) {
     assert.ok(order, "the event was not delivered");
     assert.equal(order.segmentation.order_id, "9007199254740993");
     assert.equal(order.segmentation.plan, "pro");
-    assert.deepStrictEqual(order.segmentation.loop, { name: "loop" });
+    assert.equal(typeof order.segmentation.loop, "undefined", "a segmentation has no objects");
     const view = events.find((e) => e.key === "[CLY]_view");
     assert.equal(view.segmentation.cart_id, "12");
 }

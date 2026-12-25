@@ -343,7 +343,7 @@ describe("Server URL and app key change tests", () => {
         Countly.track_view("Cart");
         assert.equal(await Countly.flush(5), true);
         await server.close();
-        assert.deepStrictEqual(kinds(delivered(server)), [`${KEY_A} user_details:plan`, `${KEY_A} events:checkout,view-end:Home,view:Cart`]);
+        assert.deepStrictEqual(kinds(delivered(server)), [`${KEY_A} events:checkout`, `${KEY_A} user_details:plan`, `${KEY_A} events:view-end:Home,view:Cart`]);
         assert.equal(CountlyStorage.storeGet("cly_hc", null).lc.w722, 1);
     });
 

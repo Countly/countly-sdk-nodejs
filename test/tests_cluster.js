@@ -68,6 +68,10 @@ describe("Cluster tests", () => {
         const views = receivedEvents(result.requests).filter((e) => e.key === "[CLY]_view" && typeof e.dur !== "undefined");
         assert.equal(views.length, 1);
         assert.equal(views[0].device_id, "cluster-primary");
+        // the main process keeps the IDs that the worker gave its events
+        const start = receivedEvents(result.requests).find((e) => e.key === "[CLY]_view" && e.segmentation.visit);
+        assert.match(start.id, /^[A-Za-z0-9+/]{8}\d{13}$/);
+        assert.equal(views[0].id, start.id);
         const profile = result.requests.find((r) => r.params.user_details);
         assert.equal(profile.params.device_id, "cluster-primary");
         assert.equal(JSON.parse(profile.params.user_details).custom.plan, "worker-pro");

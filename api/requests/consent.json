@@ -47,6 +47,36 @@
     "path": "/i",
     "params": {
       "app_key": "parity-app-key",
+      "av": "<masked>",
+      "consent": {
+        "apm": false,
+        "attribution": false,
+        "crashes": false,
+        "events": false,
+        "feedback": false,
+        "location": false,
+        "remote-config": false,
+        "sessions": false,
+        "star-rating": false,
+        "users": false,
+        "views": false
+      },
+      "device_id": "parity-device-001",
+      "dow": "<masked>",
+      "hour": "<masked>",
+      "location": "",
+      "sdk_name": "javascript_native_nodejs",
+      "sdk_version": "<masked>",
+      "t": "0",
+      "timestamp": "<masked>",
+      "tz": "<masked>"
+    }
+  },
+  {
+    "path": "/i",
+    "params": {
+      "app_key": "parity-app-key",
+      "av": "<masked>",
       "begin_session": "1",
       "device_id": "parity-device-001",
       "dow": "<masked>",
@@ -68,14 +98,18 @@
     "path": "/i",
     "params": {
       "app_key": "parity-app-key",
+      "av": "<masked>",
       "device_id": "parity-device-001",
       "dow": "<masked>",
       "events": [
         {
           "count": 1,
+          "cvid": "<masked>",
           "dow": "<masked>",
           "hour": "<masked>",
+          "id": "<masked>",
           "key": "consented",
+          "peid": "<masked>",
           "segmentation": {},
           "timestamp": "<masked>"
         }
@@ -93,6 +127,7 @@
     "path": "/i",
     "params": {
       "app_key": "parity-app-key",
+      "av": "<masked>",
       "consent": {
         "apm": false,
         "attribution": false,
@@ -121,6 +156,7 @@
     "path": "/i",
     "params": {
       "app_key": "parity-app-key",
+      "av": "<masked>",
       "device_id": "parity-device-001",
       "dow": "<masked>",
       "end_session": "1",
@@ -138,6 +174,7 @@
     "path": "/i",
     "params": {
       "app_key": "parity-app-key",
+      "av": "<masked>",
       "consent": {
         "apm": false,
         "attribution": false,
