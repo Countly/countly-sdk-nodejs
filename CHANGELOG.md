@@ -1,4 +1,6 @@
 ## XX.XX.XX
+- ! Minor breaking change ! Objects in the segmentation of events and views are now removed with a warning, as the dashboard cannot show them. Use strings, numbers, booleans or lists of them
+
 - Added the method `set_location` that sets the user's country code, city, GPS coordinates and IP address after init:
   - When the session has already begun, or sessions are not tracked, the location is sent right away, otherwise with the session start
   - Every later request carries it, also those that cluster workers hand to the main process
