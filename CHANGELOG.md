@@ -5,6 +5,7 @@
 - Added method usage and log codes to the SDK health check
 - Added the `log_listener` init option, a function that receives every log message of the SDK and its level ("error", "warning", "info", "debug" or "verbose"), also while `debug` is off. It is called inside the SDK's own calls, so it should return quickly and must not call the SDK
 - Log lines now use the levels of the SDK development guide
+- Events and views now carry IDs that link them to the view and the custom event before them
 - Added the method `change_server_url` that changes the server URL after init
 - Added the method `change_app_key` that changes the app key after init
 - Added the queue methods `flush_queues`, `replace_all_app_keys_in_queue_with_current_app_key` and `remove_different_app_keys_from_queue`

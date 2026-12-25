@@ -131,10 +131,13 @@
       "events": [
         {
           "count": 2,
+          "cvid": "<masked>",
           "dow": "<masked>",
           "dur": 5,
           "hour": "<masked>",
+          "id": "<masked>",
           "key": "purchase",
+          "peid": "<masked>",
           "segmentation": {
             "boolList": [
               true,
