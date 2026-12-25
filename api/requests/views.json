@@ -95,6 +95,7 @@
             "name": "Home",
             "segment": "<masked>",
             "source": "scenario",
+            "start": 1,
             "visit": 1
           },
           "timestamp": "<masked>"

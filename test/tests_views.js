@@ -1,4 +1,5 @@
 /* eslint-disable no-console */
+var assert = require("assert");
 var Countly = require("../lib/countly");
 var hp = require("./helpers/helper_functions");
 
@@ -17,6 +18,24 @@ function initMain() {
 describe("View test", () => {
     beforeEach(async() => {
         await hp.clearStorage();
+    });
+    it("Only the first view of a running session is marked as its start", () => {
+        initMain();
+        Countly.track_view("before the session");
+        Countly.begin_session();
+        Countly.track_view("first");
+        Countly.track_view("second");
+        Countly.end_session();
+        Countly.track_view("between the sessions");
+        Countly.begin_session();
+        Countly.track_view("first again");
+
+        var recorded = [];
+        hp.readRequestQueue().forEach((request) => {
+            recorded = recorded.concat(request.events ? JSON.parse(request.events) : []);
+        });
+        var started = recorded.concat(hp.readEventQueue()).filter((event) => event.segmentation.start);
+        assert.deepStrictEqual(started.map((event) => [event.segmentation.name, event.segmentation.start, event.segmentation.visit]), [["first", 1, 1], ["first again", 1, 1]]);
     });
     it("Record and validate page views", (done) => {
         // initialize SDK
