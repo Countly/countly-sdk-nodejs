@@ -17,6 +17,7 @@ Bulk.conf.maxSegmentationValues number
 Bulk.conf.maxStackTraceLineLength number
 Bulk.conf.maxStackTraceLinesPerThread number
 Bulk.conf.maxValueSize number
+Bulk.conf.maxValueSizePicture number
 Bulk.conf.max_events number
 Bulk.conf.persist_queue boolean
 Bulk.conf.request_timeout number
@@ -84,6 +85,7 @@ Countly.group_features function
 Countly.halt function
 Countly.init function
 Countly.log_error function
+Countly.record_metrics function
 Countly.remove_consent function
 Countly.remove_consent_internal function
 Countly.remove_different_app_keys_from_queue function

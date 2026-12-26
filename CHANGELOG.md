@@ -11,6 +11,10 @@
 - Added the method `change_server_url` that changes the server URL after init
 - Added the method `change_app_key` that changes the app key after init
 - Added the queue methods `flush_queues`, `replace_all_app_keys_in_queue_with_current_app_key` and `remove_different_app_keys_from_queue`
+- Added the `user_properties` init option that sends properties of the user right after init
+- Added the `request_drop_age_hours` init option that drops requests which could not be sent for this many hours. Every request is kept by default
+- Added the `max_value_size_picture` option for the longest `picture` value of `user_details` (4096 characters by default), also for `CountlyBulk` and its users
+- Added the method `record_metrics` that sends the device metrics without a session
 - Added the `enable_request_compression` init option. Request bodies between 1 KB and 1 MB are then sent gzip-compressed, once the server's SDK behavior settings answer says it reads them
 - Crash reports now carry the state of the machine:
   - The CPU architecture, and the used and total RAM and disk space in megabytes
@@ -24,6 +28,7 @@
 
 - Mitigated an issue where the health check counted every failed request as an SDK error
 - Mitigated an issue where queued requests did not carry the app version
+- Mitigated an issue where the warning about an invalid `request_timeout` or a deprecated init option was not logged
 - Mitigated an issue where every call without consent was logged as an error
 - Mitigated an issue where events recorded before `end_session` or `user_details` were sent after them
 - Mitigated an issue where `add_consent` and `remove_consent` threw an error when called without a feature
