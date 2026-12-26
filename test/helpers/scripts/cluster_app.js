@@ -10,6 +10,9 @@ const config = {
     storage_path: `${process.env.STORAGE_DIR}${path.sep}`,
     interval: 200,
 };
+if (process.env.USER_PROPERTIES) {
+    config.user_properties = JSON.parse(process.env.USER_PROPERTIES);
+}
 
 if (cluster.isMaster) {
     if (mode === "primary_sdk" || mode === "worker_switch" || mode === "worker_location" || mode === "worker_app_switch") {
