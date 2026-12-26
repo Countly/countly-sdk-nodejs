@@ -47,6 +47,7 @@
     "path": "/i",
     "params": {
       "app_key": "parity-app-key",
+      "av": "<masked>",
       "crash": {
         "_app_version": "0.0",
         "_cpu": "<masked>",

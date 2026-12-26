@@ -1,10 +1,13 @@
 ## XX.XX.XX
+- ! Minor breaking change ! Objects in the segmentation of events and views are now removed with a warning, as the dashboard cannot show them. Use strings, numbers, booleans or lists of them
+
 - Added the method `set_location` that sets the user's country code, city, GPS coordinates and IP address after init:
   - When the session has already begun, or sessions are not tracked, the location is sent right away, otherwise with the session start
   - Every later request carries it, also those that cluster workers hand to the main process
 - Added method usage and log codes to the SDK health check
 - Added the `log_listener` init option, a function that receives every log message of the SDK and its level ("error", "warning", "info", "debug" or "verbose"), also while `debug` is off. It is called inside the SDK's own calls, so it should return quickly and must not call the SDK
 - Log lines now use the levels of the SDK development guide
+- Events and views now carry IDs that link them to the view and the custom event before them
 - Added the method `change_server_url` that changes the server URL after init
 - Added the method `change_app_key` that changes the app key after init
 - Added the queue methods `flush_queues`, `replace_all_app_keys_in_queue_with_current_app_key` and `remove_different_app_keys_from_queue`
@@ -20,9 +23,13 @@
   - Every cluster worker needs the option in its own `init`, and crashes sent with `CountlyBulk` or `Countly.request` do not pass it
 
 - Mitigated an issue where the health check counted every failed request as an SDK error
+- Mitigated an issue where queued requests did not carry the app version
 - Mitigated an issue where every call without consent was logged as an error
+- Mitigated an issue where events recorded before `end_session` or `user_details` were sent after them
 - Mitigated an issue where `add_consent` and `remove_consent` threw an error when called without a feature
+- Mitigated an issue where the first view of a session was not marked, so the dashboard showed no landings
 - Mitigated an issue where `add_event` and `end_event` threw an error when called without an event
+- Mitigated an issue where the server did not get the consent state after init when consent is required and the app gives none
 - Mitigated an issue where events added to `CountlyBulk` ignored its `max_key_length`, `max_value_size` and `max_segmentation_values` limits
 - Mitigated an issue where bulk users ignored the limits set for `CountlyBulk` and used the default limits instead
 - Mitigated an issue where the custom metrics of `report_trace` ignored the `max_key_length`, `max_value_size` and `max_segmentation_values` limits

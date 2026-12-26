@@ -80,16 +80,16 @@ function validateData(isCustomPath = false, isMemoryOrCustom = false) {
     var beg = hp.readRequestQueue(isCustomPath, false, isMemoryOrCustom)[0];
     hp.sessionRequestValidator(beg);
 
-    var ud = hp.readRequestQueue(isCustomPath, false, isMemoryOrCustom)[1];
+    var ev = hp.readRequestQueue(isCustomPath, false, isMemoryOrCustom)[1];
+    var eventsArray = JSON.parse(ev.events);
+    hp.eventValidator(testUtils.getEventObj(), eventsArray[0]);
+
+    var ud = hp.readRequestQueue(isCustomPath, false, isMemoryOrCustom)[2];
     const isValid = hp.validateUserDetails(ud.user_details, testUtils.getUserDetailsObj());
     assert.equal(isValid, true);
 
-    var crash = hp.readRequestQueue(isCustomPath, false, isMemoryOrCustom)[2];
+    var crash = hp.readRequestQueue(isCustomPath, false, isMemoryOrCustom)[3];
     hp.crashRequestValidator(crash, true);
-
-    var ev = hp.readRequestQueue(isCustomPath, false, isMemoryOrCustom)[3];
-    var eventsArray = JSON.parse(ev.events);
-    hp.eventValidator(testUtils.getEventObj(), eventsArray[0]);
 }
 /*
 +---------------------------------------------------+-------------------+

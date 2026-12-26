@@ -47,6 +47,7 @@
     "path": "/i",
     "params": {
       "app_key": "parity-app-key",
+      "av": "<masked>",
       "begin_session": "1",
       "device_id": "parity-device-001",
       "dow": "<masked>",
@@ -67,6 +68,70 @@
     "path": "/i",
     "params": {
       "app_key": "parity-app-key",
+      "av": "<masked>",
+      "device_id": "parity-device-001",
+      "dow": "<masked>",
+      "events": [
+        {
+          "count": 2,
+          "cvid": "<masked>",
+          "dow": "<masked>",
+          "dur": 5,
+          "hour": "<masked>",
+          "id": "<masked>",
+          "key": "purchase",
+          "peid": "<masked>",
+          "segmentation": {
+            "boolList": [
+              true,
+              false,
+              true
+            ],
+            "doubleList": [
+              1.1,
+              2.2,
+              3.3
+            ],
+            "hashirama": -2147483647,
+            "intList": [
+              1,
+              2,
+              3
+            ],
+            "itachi": 1.7976931348623157e+308,
+            "kakaski": 5e-324,
+            "mixedList": [
+              "value1",
+              2,
+              3.3,
+              true
+            ],
+            "nar": "uto",
+            "sakura": false,
+            "sasuke": 2147483647,
+            "stringList": [
+              "value1",
+              "value2",
+              "value3"
+            ]
+          },
+          "sum": 9.99,
+          "timestamp": "<masked>"
+        }
+      ],
+      "hour": "<masked>",
+      "sdk_name": "javascript_native_nodejs",
+      "sdk_version": "<masked>",
+      "t": "0",
+      "timestamp": "<masked>",
+      "tz": "<masked>"
+    }
+  },
+  {
+    "path": "/i",
+    "params": {
+      "app_key": "parity-app-key",
+      "av": "<masked>",
       "device_id": "parity-device-001",
       "dow": "<masked>",
       "hour": "<masked>",
@@ -95,6 +160,7 @@
     "path": "/i",
     "params": {
       "app_key": "parity-app-key",
+      "av": "<masked>",
       "device_id": "parity-device-001",
       "dow": "<masked>",
       "hour": "<masked>",
@@ -110,6 +176,7 @@
     "path": "/i",
     "params": {
       "app_key": "parity-app-key",
+      "av": "<masked>",
       "device_id": "parity-device-001",
       "dow": "<masked>",
       "end_session": "1",
@@ -117,83 +184,6 @@
       "sdk_name": "javascript_native_nodejs",
       "sdk_version": "<masked>",
       "session_duration": "<masked>",
-      "t": "0",
-      "timestamp": "<masked>",
-      "tz": "<masked>"
-    }
-  },
-  {
-    "path": "/i",
-    "params": {
-      "app_key": "parity-app-key",
-      "device_id": "parity-device-001",
-      "dow": "<masked>",
-      "events": [
-        {
-          "count": 2,
-          "dow": "<masked>",
-          "dur": 5,
-          "hour": "<masked>",
-          "key": "purchase",
-          "segmentation": {
-            "boolList": [
-              true,
-              false,
-              true
-            ],
-            "doubleList": [
-              1.1,
-              2.2,
-              3.3
-            ],
-            "hashirama": -2147483647,
-            "intList": [
-              1,
-              2,
-              3
-            ],
-            "itachi": 1.7976931348623157e+308,
-            "kakaski": 5e-324,
-            "mapList": [
-              {
-                "key1": "value1",
-                "key2": 2
-              },
-              {
-                "key1": "value2",
-                "key2": 3
-              },
-              {
-                "key1": "value3",
-                "key2": 4
-              }
-            ],
-            "mixedList": [
-              "value1",
-              2,
-              3.3,
-              true
-            ],
-            "nar": "uto",
-            "sakura": false,
-            "sasuke": 2147483647,
-            "stringList": [
-              "value1",
-              "value2",
-              "value3"
-            ],
-            "tobi": {
-              "obito": "uchiha",
-              "zetsu": "white"
-            }
-          },
-          "sum": 9.99,
-          "timestamp": "<masked>"
-        }
-      ],
-      "hour": "<masked>",
-      "sdk_name": "javascript_native_nodejs",
-      "sdk_version": "<masked>",
       "t": "0",
       "timestamp": "<masked>",
       "tz": "<masked>"
