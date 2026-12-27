@@ -1,5 +1,6 @@
 ## XX.XX.XX
 - ! Minor breaking change ! Objects in the segmentation of events and views are now removed with a warning, as the dashboard cannot show them. Use strings, numbers, booleans or lists of them
+- ! Minor breaking change ! A user property with the value `null` or `NaN` is now ignored with a warning, before it was deleted on the server. Use an empty string to delete a property
 
 - Added the method `set_location` that sets the user's country code, city, GPS coordinates and IP address after init:
   - When the session has already begun, or sessions are not tracked, the location is sent right away, otherwise with the session start
