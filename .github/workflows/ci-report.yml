@@ -12,6 +12,7 @@ on:  # zizmor: ignore[dangerous-triggers] the job reads the pull request's artif
       - "Node.js CI"
       - "Public API changelog"
       - "Public API changes"
+      - "Request rules"
     types: [completed]
 
 permissions: {}
