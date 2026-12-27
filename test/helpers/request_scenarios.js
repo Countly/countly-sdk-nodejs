@@ -194,6 +194,7 @@ const SCENARIOS = {
             Countly.add_log("with the consent");
             await settle();
             Countly.userData.set("late", 1);
+            Countly.remove_consent("users");
             Countly.remove_consent(features);
             Countly.track_view("After");
             Countly.end_event("timed");
