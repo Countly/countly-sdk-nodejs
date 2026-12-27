@@ -26,17 +26,6 @@ KINDS = {"request": {"count", "without"}, "event": {"count", "in"}, "never_reque
          "each_request": set(), "before": set(), "only": set()}
 # the value of a key that an object does not have, as a JSON null is None
 MISSING = object()
-# what a rule can ask for in place of a value
-MATCHERS = {
-    "$any": lambda asked, actual: actual is not MISSING and actual is not None,
-    "$absent": lambda asked, actual: actual is MISSING or actual is None,
-    "$sent": lambda asked, actual: (actual is not MISSING) == asked,
-    "$one_of": lambda asked, actual: any(same(one, actual) for one in asked),
-    "$has": lambda asked, actual: isinstance(actual, str) and asked in actual,
-    "$lacks": lambda asked, actual: isinstance(actual, str) and asked not in actual,
-    "$empty": lambda asked, actual: actual in ({}, [], ""),
-    "$size": lambda asked, actual: isinstance(actual, (dict, list)) and len(actual) == asked,
-}
 # what the server calls the changes of a user property, which are not matchers
 MODIFIERS = {"$inc", "$mul", "$max", "$min", "$setOnce", "$push", "$addToSet", "$pull"}
 Result = collections.namedtuple("Result", "state detail")
@@ -117,6 +106,19 @@ def same(expected, actual):
     return difference(expected, actual) is None
 
 
+# what a rule can ask for in place of a value
+MATCHERS = {
+    "$any": lambda asked, actual: actual is not MISSING and actual is not None,
+    "$absent": lambda asked, actual: actual is MISSING or actual is None,
+    "$sent": lambda asked, actual: (actual is not MISSING) == asked,
+    "$one_of": lambda asked, actual: any(same(one, actual) for one in asked),
+    "$has": lambda asked, actual: isinstance(actual, str) and asked in actual,
+    "$lacks": lambda asked, actual: isinstance(actual, str) and asked not in actual,
+    "$empty": lambda asked, actual: actual in ({}, [], ""),
+    "$size": lambda asked, actual: isinstance(actual, (dict, list)) and len(actual) == asked,
+}
+
+
 def _events(requests, inside):
     """The events as (index of the request, event), of the requests that have what inside asks for."""
     return [(index, event) for index, params in enumerate(requests) if same(inside, params)
@@ -147,14 +149,17 @@ def _nearest(candidates, expected):
 
 def _unknown_names(allowed, params):
     """The names in the parameters of a request that are not allowed, such as crash._typo."""
-    return sorted({f"{parameter}.{name}" for parameter, names in allowed.items()
-                   for one in (params[parameter] if isinstance(params.get(parameter), list) else [params.get(parameter)])
-                   if isinstance(one, dict) for name in one if name not in names})
+    found = set()
+    for parameter, names in allowed.items():
+        value = params.get(parameter)
+        for one in value if isinstance(value, list) else [value]:
+            if isinstance(one, dict):
+                found |= {f"{parameter}.{name}" for name in one if name not in names}
+    return sorted(found)
 
 
 def check_rule(rule, records, known_names=()):
-    """What is wrong, as a sentence, or None when the requests to /i follow the rule. A rule with "only" accepts the known
-    names too, and wants each of them to be there."""
+    """What is wrong, as a sentence, or None when the requests follow the rule. Each known name has to be there."""
     requests = [record["params"] for record in records if record.get("path", "/i") == "/i"]
     if "each_request" in rule or "only" in rule:
         if "only" in rule:
@@ -192,8 +197,7 @@ def check_rule(rule, records, known_names=()):
 
 
 def every_rule(rules):
-    """All rules as (scenario, rule): the ones that hold for every scenario under each of them, and the ones for all records
-    together under "all"."""
+    """All rules as (scenario, rule), those of every scenario under each of them, and those of all records under all."""
     return [(scenario, rule) for scenario, own_rules in rules["scenarios"].items()
             for rule in rules["every"] + own_rules] + [("all", rule) for rule in rules.get("all", [])]
 

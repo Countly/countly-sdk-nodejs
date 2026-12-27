@@ -114,8 +114,8 @@ const SCENARIOS = {
             Countly.begin_session();
             Countly.track_view("Home");
             Countly.start_event("timed");
-            Countly.userData.set("color", "red");
             await settle();
+            Countly.userData.set("color", "red");
             Countly.change_id("parity-device-002", false);
             Countly.end_event("timed");
             Countly.add_event({ key: "of_new_user" });
@@ -179,7 +179,7 @@ const SCENARIOS = {
     "consent-removed": {
         config: { require_consent: true },
         run: async(settle) => {
-            const features = ["events", "views", "crashes", "users"];
+            const features = ["users", "events", "views", "crashes"];
             Countly.add_log("before the consent");
             Countly.userData.set("early", 1);
             Countly.track_view("Early");
@@ -191,9 +191,9 @@ const SCENARIOS = {
             Countly.begin_session();
             Countly.track_view("Home");
             Countly.start_event("timed");
-            Countly.userData.set("late", 1);
             Countly.add_log("with the consent");
             await settle();
+            Countly.userData.set("late", 1);
             Countly.remove_consent(features);
             Countly.track_view("After");
             Countly.end_event("timed");
