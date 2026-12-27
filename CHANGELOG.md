@@ -31,6 +31,8 @@
 - Mitigated an issue where the warning about an invalid `request_timeout` or a deprecated init option was not logged
 - Mitigated an issue where every call without consent was logged as an error
 - Mitigated an issue where events recorded before `end_session` or `user_details` were sent after them
+- Mitigated an issue where `userData.save` and `user_details` without a property sent an empty request
+- Mitigated an issue where custom user properties set without the "users" consent, or not saved when it was removed, were sent once it was given
 - Mitigated an issue where `add_consent` and `remove_consent` threw an error when called without a feature
 - Mitigated an issue where the first view of a session was not marked, so the dashboard showed no landings
 - Mitigated an issue where `add_event` and `end_event` threw an error when called without an event
