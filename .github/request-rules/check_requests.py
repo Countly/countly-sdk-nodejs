@@ -3,7 +3,7 @@
 # python3 check_requests.py [--report FILE] FOLDER ...
 #
 # A FOLDER has one record per test scenario, such as views.json: a list of {"path", "params"} in the order in which the
-# SDK queued the requests. An SDK that records its platforms apart names the folder of each. Every rule gives one result:
+# SDK queued the requests. An SDK that records its platforms apart names the folder of each. The result of a rule:
 #
 #   ok     the requests follow the rule
 #   known  they do not, and known_differences.json says why
