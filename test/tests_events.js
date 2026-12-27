@@ -106,4 +106,48 @@ describe("Events tests", () => {
             }, hp.sWait);
         }, hp.mWait);
     });
+
+    describe("Numbers of an event", () => {
+        var given = [
+            { key: "negative", count: -2, sum: -1.5, dur: -3 },
+            { key: "zero", count: 0, sum: 0, dur: 0 },
+            { key: "text", count: "3", sum: "9.5", dur: "2" },
+            { key: "no numbers", count: NaN, sum: Infinity, dur: "soon" },
+            { key: "none" },
+        ];
+        var expected = [
+            { key: "negative", count: 1, sum: -1.5 },
+            { key: "zero", count: 1, sum: 0, dur: 0 },
+            { key: "text", count: 3, sum: 9.5, dur: 2 },
+            { key: "no numbers", count: 1 },
+            { key: "none", count: 1 },
+        ];
+
+        /**
+         * @param {Object[]} events - recorded events
+         * @returns {Object[]} their keys and numbers
+         */
+        function numbersOf(events) {
+            return JSON.parse(JSON.stringify(events, ["key", "count", "sum", "dur"]));
+        }
+
+        it("An invalid count or duration is not used, and text becomes a number", () => {
+            initMain();
+            given.forEach((event) => Countly.add_event({ ...event }));
+
+            assert.deepStrictEqual(numbersOf(hp.readEventQueue()), expected);
+        });
+        it("The events of a bulk user follow the same rules, also for the time", () => {
+            var bulk = new Countly.Bulk({ app_key: "YOUR_APP_KEY", url: "https://try.count.ly" });
+            var user = bulk.add_user({ device_id: "bulk user" });
+            given.forEach((event) => user.add_event({ ...event }));
+            var before = Date.now();
+            user.add_event({ key: "timed", timestamp: -5 }).add_event({ key: "timed", timestamp: 1500645200 });
+
+            var recorded = bulk._getBulkEventQueue()["bulk user"];
+            assert.deepStrictEqual(numbersOf(recorded.slice(0, given.length)), expected);
+            assert.ok(recorded[given.length].timestamp >= before);
+            assert.strictEqual(recorded[given.length + 1].timestamp, 1500645200);
+        });
+    });
 });

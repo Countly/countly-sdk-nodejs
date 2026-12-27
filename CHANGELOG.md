@@ -1,5 +1,6 @@
 ## XX.XX.XX
 - ! Minor breaking change ! Objects in the segmentation of events and views are now removed with a warning, as the dashboard cannot show them. Use strings, numbers, booleans or lists of them
+- ! Minor breaking change ! A user property with the value `null` or `NaN` is now ignored with a warning, before it was deleted on the server. Use an empty string to delete a property
 
 - Added the method `set_location` that sets the user's country code, city, GPS coordinates and IP address after init:
   - When the session has already begun, or sessions are not tracked, the location is sent right away, otherwise with the session start
@@ -31,15 +32,23 @@
 - Mitigated an issue where the warning about an invalid `request_timeout` or a deprecated init option was not logged
 - Mitigated an issue where every call without consent was logged as an error
 - Mitigated an issue where events recorded before `end_session` or `user_details` were sent after them
+- Mitigated an issue where `userData.save` and `user_details` without a property sent an empty request
+- Mitigated an issue where custom user properties set without the "users" consent, or not saved when it was removed, were sent once it was given
 - Mitigated an issue where `add_consent` and `remove_consent` threw an error when called without a feature
 - Mitigated an issue where the first view of a session was not marked, so the dashboard showed no landings
+- Mitigated an issue where a view tracked before the "views" consent was sent with its end before its start when another view followed right after the consent
+- Mitigated an issue where the current view did not end when the "views" consent was removed, so its duration later included the time without consent
 - Mitigated an issue where `add_event` and `end_event` threw an error when called without an event
+- Mitigated an issue where an event with a negative count or duration was sent as given. The count is now 1 and the duration is left out, also for bulk events
+- Mitigated an issue where a timed event started without the "events" consent, or running when it was removed, was recorded once the consent was given
 - Mitigated an issue where the server did not get the consent state after init when consent is required and the app gives none
 - Mitigated an issue where events added to `CountlyBulk` ignored its `max_key_length`, `max_value_size` and `max_segmentation_values` limits
 - Mitigated an issue where bulk users ignored the limits set for `CountlyBulk` and used the default limits instead
+- Mitigated an issue where several changes of one custom user property before a save lost all but one of them, also for bulk users
 - Mitigated an issue where the custom metrics of `report_trace` ignored the `max_key_length`, `max_value_size` and `max_segmentation_values` limits
 - Mitigated an issue where `report_app_start` sent no app start trace
 - Mitigated an issue where a crash was sent with one breadcrumb more than `max_breadcrumb_count` allows
+- Mitigated an issue where breadcrumbs stayed after the "crashes" consent was removed, and went out with a crash once it was given again
 - Mitigated an issue where `log_error` threw an error when the given error had no stack trace text, for example a `null` one
 - Mitigated an issue where a value without a text form, for example an object without a prototype, made `log_error` throw an error, and stopped the app when a promise was rejected with it while `track_errors` was on
 - Mitigated an issue where crash reports of bulk users ignored the stack trace, breadcrumb and crash segmentation limits

@@ -209,13 +209,13 @@ describe("Testing internal limits", () => {
         // add custom properties
         Countly.userData.set("name of a character", "Bertrand Arthur William Russell"); // set custom property
         Countly.userData.set_once("A galaxy far far away", "Called B48FF"); // set custom property only if property does not exist
-        Countly.userData.increment_by("byear", 123456789012345); // increment value in key by provided value
-        Countly.userData.multiply("byear", 2345678901234567); // multiply value in key by provided value
-        Countly.userData.max("byear", 3456789012345678); // save max value between current and provided
-        Countly.userData.min("byear", 4567890123456789); // save min value between current and provided
-        Countly.userData.push("gender", "II Fernando Valdez"); // add value to key as array element
-        Countly.userData.push_unique("gender", "III Fernando Valdez"); // add value to key as array element, but only store unique values in array
-        Countly.userData.pull("gender", "III Fernando Valdez"); // remove value from array under property with key as name
+        Countly.userData.increment_by("inc", 123456789012345); // increment value in key by provided value
+        Countly.userData.multiply("mul", 2345678901234567); // multiply value in key by provided value
+        Countly.userData.max("max", 3456789012345678); // save max value between current and provided
+        Countly.userData.min("min", 4567890123456789); // save min value between current and provided
+        Countly.userData.push("push", "II Fernando Valdez"); // add value to key as array element
+        Countly.userData.push_unique("unique", "III Fernando Valdez"); // add value to key as array element, but only store unique values in array
+        Countly.userData.pull("pull", "III Fernando Valdez"); // remove value from array under property with key as name
         Countly.userData.save();
         // test
         setTimeout(() => {
@@ -236,19 +236,19 @@ describe("Testing internal limits", () => {
             // set_once
             assert.equal(details['A galaxy'].$setOnce, 'Called B');
             // increment_by
-            assert.equal(details.byear.$inc, '12345678');
+            assert.equal(details.inc.$inc, '12345678');
             // multiply
-            assert.equal(details.byear.$mul, '23456789');
+            assert.equal(details.mul.$mul, '23456789');
             // max
-            assert.equal(details.byear.$max, '34567890');
+            assert.equal(details.max.$max, '34567890');
             // min
-            assert.equal(details.byear.$min, '45678901');
+            assert.equal(details.min.$min, '45678901');
             // push
-            assert.equal(details.gender.$push[0], 'II Ferna');
+            assert.equal(details.push.$push[0], 'II Ferna');
             // push_unique
-            assert.equal(details.gender.$addToSet[0], 'III Fern');
+            assert.equal(details.unique.$addToSet[0], 'III Fern');
             // pull
-            assert.equal(details.gender.$pull[0], 'III Fern');
+            assert.equal(details.pull.$pull[0], 'III Fern');
             done();
         }, hp.sWait);
     });
