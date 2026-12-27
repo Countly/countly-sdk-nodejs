@@ -5,7 +5,7 @@ const hp = require("./helpers/helper_functions");
 const { startMockServer, receivedEvents } = require("./helpers/mock_server");
 const { runScript, makeTempDir, removeTempDirs } = require("./helpers/run_script");
 
-async function runCluster(mode, settings) {
+async function runCluster(mode, settings, env) {
     const server = await startMockServer(settings ? (req, res, entry) => {
         res.writeHead(200, { "Content-Type": "application/json" });
         res.end(entry.path === "/o/sdk" ? JSON.stringify({ c: settings }) : '{"result":"Success"}');
@@ -14,7 +14,7 @@ async function runCluster(mode, settings) {
     if (settings) {
         fs.writeFileSync(path.join(dir, "__cly_sbs.json"), JSON.stringify({ cly_sbs: settings }));
     }
-    const run = await runScript("cluster_app.js", { COUNTLY_URL: server.url, STORAGE_DIR: dir, CLUSTER_MODE: mode, RUN_MS: "8000" }, 30000);
+    const run = await runScript("cluster_app.js", { COUNTLY_URL: server.url, STORAGE_DIR: dir, CLUSTER_MODE: mode, RUN_MS: "8000", ...env }, 30000);
     await server.close();
     return { run, requests: server.requests, dir, output: run.stdout + run.stderr };
 }
@@ -145,5 +145,12 @@ describe("Cluster tests", () => {
         assert.deepStrictEqual([replaced.events, replaced.sessions], [["before_switch", "after_switch"], ["begin", "end", "begin"]]);
         assert.deepStrictEqual([removed.events, removed.sessions], [["after_switch"], ["begin"]]);
         assert.deepStrictEqual([flushed.events, flushed.sessions], [["after_switch"], []]);
+    });
+
+    it("11- the user_properties of init are sent once, by the main process, although a worker has them in its init too", async() => {
+        const result = await runCluster("primary_sdk", null, { USER_PROPERTIES: JSON.stringify({ name: "John Doe", plan: "pro" }) });
+        assert.ok(receivedEvents(result.requests).some((e) => e.key === "worker_event"), "the worker did not run");
+        const details = result.requests.filter((r) => r.params.user_details).map((r) => JSON.parse(r.params.user_details));
+        assert.deepStrictEqual(details, [{ name: "John Doe", custom: { plan: "pro" } }]);
     });
 });
