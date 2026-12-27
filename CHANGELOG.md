@@ -33,6 +33,8 @@
 - Mitigated an issue where events recorded before `end_session` or `user_details` were sent after them
 - Mitigated an issue where `add_consent` and `remove_consent` threw an error when called without a feature
 - Mitigated an issue where the first view of a session was not marked, so the dashboard showed no landings
+- Mitigated an issue where a view tracked before the "views" consent was sent with its end before its start when another view followed right after the consent
+- Mitigated an issue where the current view did not end when the "views" consent was removed, so its duration later included the time without consent
 - Mitigated an issue where `add_event` and `end_event` threw an error when called without an event
 - Mitigated an issue where the server did not get the consent state after init when consent is required and the app gives none
 - Mitigated an issue where events added to `CountlyBulk` ignored its `max_key_length`, `max_value_size` and `max_segmentation_values` limits

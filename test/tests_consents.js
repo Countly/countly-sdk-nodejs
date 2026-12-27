@@ -116,4 +116,52 @@ describe("Internal event consent tests", () => {
             done();
         }, hp.mWait);
     });
+    describe("Views and the consent", () => {
+        const pause = (ms) => new Promise((resolve) => {
+            setTimeout(resolve, ms);
+        });
+
+        /**
+         * @returns {string[]} the name of every queued view event, with "start" or "end"
+         */
+        function viewEvents() {
+            return hp.readEventQueue().map((event) => `${event.segmentation.name} ${event.segmentation.visit ? "start" : "end"}`);
+        }
+
+        it("A view tracked before the consent starts when it is given", async() => {
+            initMain();
+            Countly.track_view("early");
+            Countly.track_view("early too");
+            Countly.add_consent("views");
+            await pause(20);
+            Countly.track_view("next");
+
+            assert.deepStrictEqual(viewEvents(), ["early too start", "early too end", "next start"]);
+        });
+        it("A view tracked right after the consent replaces the one from before it", async() => {
+            initMain();
+            Countly.track_view("early");
+            Countly.add_consent("views");
+            Countly.track_view("next");
+            await pause(20);
+            Countly.track_view("last");
+
+            assert.deepStrictEqual(viewEvents(), ["next start", "next end", "last start"]);
+        });
+        it("The current view ends when the consent is removed", async() => {
+            initMain();
+            Countly.add_consent("views");
+            Countly.track_view("open");
+            Countly.remove_consent("views");
+            Countly.track_view("without consent");
+            Countly.remove_consent("views");
+            await pause(1100);
+            Countly.add_consent("views");
+            Countly.track_view("later");
+
+            const views = hp.readEventQueue();
+            assert.deepStrictEqual(viewEvents(), ["open start", "open end", "later start"]);
+            assert.strictEqual(views[1].dur, 0);
+        });
+    });
 });
