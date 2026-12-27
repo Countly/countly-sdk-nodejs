@@ -1,18 +1,18 @@
-"""Checks the requests that the tests of this SDK recorded against the rules of the SDK Development Guide.
+"""Checks the requests that the tests of this SDK recorded against the rules of the SDK Development Guide."""
 
-  python3 check_requests.py [--report FILE] FOLDER ...
+# python3 check_requests.py [--report FILE] FOLDER ...
+#
+# A FOLDER has one record per test scenario, such as views.json: a list of {"path", "params"} in the order in which the
+# SDK queued the requests. An SDK that records its platforms apart names the folder of each. Every rule gives one result:
+#
+#   ok     the requests follow the rule
+#   known  they do not, and known_differences.json says why
+#   open   they do not, but the guide gives no clear answer, see "open" in the rule
+#   FAIL   they do not, there is no record, or a known difference is gone and its entry has to be removed
+#
+# The exit code is 1 when a rule fails. This file and rules.json are the same in every Countly SDK. Only
+# known_differences.json belongs to this one.
 
-A FOLDER has one record per test scenario, such as views.json: a list of {"path", "params"} in the order in which the
-SDK queued the requests. An SDK that records its platforms apart names the folder of each. Every rule gives one result:
-
-  ok     the requests follow the rule
-  known  they do not, and known_differences.json says why
-  open   they do not, but the guide gives no clear answer, see "open" in the rule
-  FAIL   they do not, there is no record, or a known difference is gone and its entry has to be removed
-
-The exit code is 1 when a rule fails. This file and rules.json are the same in every Countly SDK. Only
-known_differences.json belongs to this one.
-"""
 import argparse
 import collections
 import json
@@ -232,7 +232,7 @@ def _finding(name, rule, results, state):
 
 def main():
     """Prints the report for the given folders, and writes it to a file when one is named."""
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folders", nargs="+", metavar="FOLDER")
     parser.add_argument("--report", metavar="FILE")
     args = parser.parse_args()
