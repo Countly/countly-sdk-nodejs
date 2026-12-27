@@ -145,6 +145,19 @@ describe("Internal event consent tests", () => {
 
         assert.deepStrictEqual(hp.readEventQueue().map((event) => event.key), ["with consent"]);
     });
+    it("A running session ends when its consent is removed, and another one can begin once it is given again", () => {
+        initMain();
+        Countly.add_consent(["sessions", "events"]);
+        Countly.begin_session();
+        Countly.add_event({ key: "in the session" });
+        Countly.remove_consent("sessions");
+        Countly.end_session();
+        Countly.add_consent("sessions");
+        Countly.begin_session();
+
+        const requests = hp.readRequestQueue().map((request) => ["begin_session", "events", "end_session"].find((name) => request[name]));
+        assert.deepStrictEqual(requests, ["begin_session", "events", "end_session", "begin_session"]);
+    });
     describe("Views and the consent", () => {
         const pause = (ms) => new Promise((resolve) => {
             setTimeout(resolve, ms);

@@ -38,6 +38,7 @@
 - Mitigated an issue where the first view of a session was not marked, so the dashboard showed no landings
 - Mitigated an issue where a view tracked before the "views" consent was sent with its end before its start when another view followed right after the consent
 - Mitigated an issue where the current view did not end when the "views" consent was removed, so its duration later included the time without consent
+- Mitigated an issue where a running session did not end when the "sessions" consent was removed, and `begin_session` was ignored once it was given again
 - Mitigated an issue where `add_event` and `end_event` threw an error when called without an event
 - Mitigated an issue where an event with a negative count or duration was sent as given. The count is now 1 and the duration is left out, also for bulk events
 - Mitigated an issue where a timed event started without the "events" consent, or running when it was removed, was recorded once the consent was given
