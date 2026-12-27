@@ -1,1 +1,3 @@
-[]
+[
+  {"scenario": "consent-removed", "rule": "view-after-removal", "reason": "The last view tracked without the consent starts when the consent is given."}
+]
