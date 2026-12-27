@@ -38,6 +38,7 @@ describe("User details tests", () => {
         var user = Countly.userData;
         user.increment("visits");
         user.increment_by("visits", 2);
+        user.increment_by("visits", "3");
         user.multiply("factor", 2);
         user.multiply("factor", 3);
         [5, 9, 7].forEach((value) => user.max("highest", value));
@@ -49,7 +50,7 @@ describe("User details tests", () => {
         user.save();
 
         assert.deepStrictEqual(sentCustomProperties(), [{
-            visits: { $inc: 3 },
+            visits: { $inc: 6 },
             factor: { $mul: 6 },
             highest: { $max: 9 },
             lowest: { $min: 2 },
