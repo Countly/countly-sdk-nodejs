@@ -116,4 +116,20 @@ describe("Internal event consent tests", () => {
             done();
         }, hp.mWait);
     });
+    it("A timed event started without consent, or running when it is removed, is not recorded", () => {
+        initMain();
+        Countly.start_event("before the consent");
+        Countly.add_consent("events");
+        Countly.end_event("before the consent");
+        Countly.start_event("running at the removal");
+        Countly.remove_consent("events");
+        Countly.start_event("without consent");
+        Countly.add_consent("events");
+        Countly.end_event("running at the removal");
+        Countly.end_event("without consent");
+        Countly.start_event("with consent");
+        Countly.end_event("with consent");
+
+        assert.deepStrictEqual(hp.readEventQueue().map((event) => event.key), ["with consent"]);
+    });
 });

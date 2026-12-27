@@ -34,6 +34,7 @@
 - Mitigated an issue where `add_consent` and `remove_consent` threw an error when called without a feature
 - Mitigated an issue where the first view of a session was not marked, so the dashboard showed no landings
 - Mitigated an issue where `add_event` and `end_event` threw an error when called without an event
+- Mitigated an issue where a timed event started without the "events" consent, or running when it was removed, was recorded once the consent was given
 - Mitigated an issue where the server did not get the consent state after init when consent is required and the app gives none
 - Mitigated an issue where events added to `CountlyBulk` ignored its `max_key_length`, `max_value_size` and `max_segmentation_values` limits
 - Mitigated an issue where bulk users ignored the limits set for `CountlyBulk` and used the default limits instead
