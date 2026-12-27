@@ -115,12 +115,14 @@ const SCENARIOS = {
             Countly.track_view("Home");
             Countly.start_event("timed");
             await settle();
+            Countly.add_log("step of the old user");
             Countly.userData.set("color", "red");
             Countly.change_id("parity-device-002", false);
             Countly.end_event("timed");
             Countly.add_event({ key: "of_new_user" });
             Countly.userData.set("size", 1);
             Countly.userData.save();
+            Countly.log_error(new Error("of the new user"));
             Countly.end_session();
         },
     },
