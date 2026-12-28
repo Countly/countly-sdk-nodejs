@@ -116,4 +116,17 @@ describe("Internal event consent tests", () => {
             done();
         }, hp.mWait);
     });
+    it("Breadcrumbs are dropped when the crash consent is removed", () => {
+        initMain();
+        Countly.add_consent("crashes");
+        Countly.add_log("opened the salary page");
+        Countly.remove_consent("crashes");
+        Countly.add_log("without consent");
+        Countly.add_consent("crashes");
+        Countly.add_log("opened the start page");
+        Countly.log_error(new Error("after the consent came back"));
+
+        const crash = hp.readRequestQueue().find((request) => request.crash);
+        assert.equal(JSON.parse(crash.crash)._logs, "opened the start page");
+    });
 });
