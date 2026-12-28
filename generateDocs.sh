@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 
 #Original source https://gist.github.com/vidavidorra/548ffbcdae99d752da02
 
@@ -22,7 +22,7 @@ mkdir code_docs
 cd code_docs
 
 # Get the current gh-pages branch
-git clone -b gh-pages http://github.com/$GITHUB_REPOSITORY repo
+git clone -b gh-pages "http://github.com/$GITHUB_REPOSITORY" repo
 cd repo
 
 ##### Configure git.
@@ -37,7 +37,7 @@ git config user.email "actions@github.com"
 # stayed the same and will only update the changed files. So the gh-pages branch
 # can be safely cleaned, and it is sure that everything pushed later is the new
 # documentation.
-rm -rf *
+rm -rf ./*
 
 # Need to create a .nojekyll file to allow filenames starting with an underscore
 # to be seen on the gh-pages site. Therefore creating an empty .nojekyll file.
@@ -46,7 +46,7 @@ echo "" > .nojekyll
 ################################################################################
 ##### Generate JSDOC documents.          #####
 echo 'Generating JSDoc code documentation...'
-$DIR/node_modules/.bin/jsdoc $DIR/lib/countly.js $DIR/lib/countly-bulk.js $DIR/lib/countly-bulk-user.js $DIR/README.md -c  $DIR/jsdoc_conf.json -d  $DIR/code_docs/repo ;
+"$DIR/node_modules/.bin/jsdoc" "$DIR/lib/countly.js" "$DIR/lib/countly-bulk.js" "$DIR/lib/countly-bulk-user.js" "$DIR/README.md" -c  "$DIR/jsdoc_conf.json" -d  "$DIR/code_docs/repo" ;
 
 ################################################################################
 ##### Upload the documentation to the gh-pages branch of the repository.   #####
